@@ -13,6 +13,6 @@ Contents:
 
 - `skills/eclipse/SKILL.md`: the process as Claude runs it
 - `skills/eclipse/references/`: operator checklists, scoring rubric, schemas
-- `skills/eclipse/scripts/garden.py`: problem-garden tool (Python 3.8+, stdlib)
+- `skills/eclipse/scripts/garden.py`: problem-garden tool (Python 3.9+, stdlib)
 - `evals/`: behavioural eval cases. Run them with
   `claude plugin eval plugins/eclipse --allow-tools Bash Write Edit`.

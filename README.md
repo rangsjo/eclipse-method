@@ -85,7 +85,7 @@ folder (with `eclipse/SKILL.md` inside the zip) and upload it as a custom
 skill. Without persistent files, Claude prints the problem objects as
 JSON at the end of each session so you can paste them back.
 
-The tool needs Python 3.8+ and nothing else. `garden.py validate
+The tool needs Python 3.9+ and nothing else. `garden.py validate
 --schema` also uses `jsonschema` if installed.
 
 ## Use
