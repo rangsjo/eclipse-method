@@ -1,0 +1,394 @@
+{
+  "id": "P-001",
+  "title": "No coverage, no channel",
+  "parent": null,
+  "origin": "intake",
+  "created": "2026-12-01",
+  "status": "abandoned",
+  "phenomenon": "Crews wear the muffs in forests, basements and rural sites. Kåpan sends voice over 4G/5G to a server; where coverage is poor the client goes reconnecting -> disconnected, and anything said in the gap is silently lost. The Peltor LiteCom radio Kåpan is meant to replace works with no network at all.",
+  "statement": "Coverage on site is patchy, not absent, yet the channel behaves as if it were absent. Is the outage caused by the radio conditions, or by how Kåpan's transport reacts to them?",
+  "observations": [
+    {
+      "id": "O1",
+      "text": "Kåpan replaces the built-in comm radio (PMR446) of the Peltor WS LiteCom. Offline operation (mesh/BLE/Wi-Fi Direct) and a PMR446 bridge are out of scope for v1. Spec §1, §2.",
+      "source": "reported"
+    },
+    {
+      "id": "O2",
+      "text": "A core use case is chainsaw work (UC7), i.e. forestry, where coverage is often poor.",
+      "source": "reported"
+    },
+    {
+      "id": "O3",
+      "text": "On connection loss the client goes reconnecting -> disconnected -> idle. Nothing said during a gap is stored or delivered later. client/src/useChannel.ts.",
+      "source": "reported"
+    },
+    {
+      "id": "O4",
+      "text": "Voice requirements: Opus 16 kHz+ mono, 24-32 kbit/s, < 250 ms median mouth-to-ear, < 20 MB/h. Spec N-01..N-03.",
+      "source": "reported"
+    },
+    {
+      "id": "O5",
+      "text": "Coverage at the sites is weak and patchy, not absent: some signal in places, coming and going. User, 2026-12-01.",
+      "source": "reported"
+    },
+    {
+      "id": "O6",
+      "text": "Distances between the people who need to talk vary a lot. User, 2026-12-01.",
+      "source": "reported"
+    },
+    {
+      "id": "O7",
+      "text": "Off-coverage the need is still continuous live talk, and a delay of a few seconds is not acceptable. User, 2026-12-01.",
+      "source": "reported"
+    },
+    {
+      "id": "O8",
+      "text": "The client already publishes audio with DTX and RED (redundant audio against packet loss). useChannel.ts.",
+      "source": "reported"
+    }
+  ],
+  "measurable_effect": "Seconds of lost audio per fade, as a function of fade length; share of working time a crew member cannot reach the others.",
+  "causal_hypotheses": [
+    {
+      "id": "H1",
+      "text": "It is a coverage problem: the outage is simply the radio fade itself, so only a different radio path can help.",
+      "status": "supported",
+      "falsifier": "Audio stays lost well after the link has returned.",
+      "note": "For fades up to ~10 s the outage is the fade itself (E1)."
+    },
+    {
+      "id": "H2",
+      "text": "It is a capacity problem: weak coverage gives less bitrate than Kåpan's stream asks for.",
+      "status": "open",
+      "falsifier": "Kåpan's stream already sits near the minimum bitrate that keeps speech intelligible.",
+      "note": "Precondition confirmed by E2 (48 kbit/s + RED vs 16-20 needed); site uplink capacity unmeasured."
+    },
+    {
+      "id": "H3",
+      "text": "It is a topology problem: the people who need to talk are close to each other, so routing their voice via a distant server is the wrong path.",
+      "status": "refuted",
+      "falsifier": "The people who need to talk are routinely beyond any phone-to-phone radio range.",
+      "note": "Phone-to-phone reach in forest is ~20-50 m (P-002/E1), while crew distances vary a lot (user)."
+    },
+    {
+      "id": "H4",
+      "text": "It is a goal problem: off-coverage, crews only need a few delay-tolerant critical functions.",
+      "status": "refuted",
+      "falsifier": "Users say continuous live talk is what they need.",
+      "note": "Refuted by the user, 2026-12-01: continuous live talk, no delay."
+    },
+    {
+      "id": "H5",
+      "text": "It is a recovery problem: the transport turns short fades into much longer outages, because reconnecting adds seconds on top of the fade.",
+      "status": "refuted",
+      "falsifier": "Audio resumes within ~0.5 s of the link returning, whatever the fade length.",
+      "note": "As stated, refuted: short fades are not amplified (E1). Medium fades get +3-4 s. The dominant effect was not predicted: a permanent cliff after ~1 min."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Voice must travel via the internet and a server.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A2",
+      "text": "Communication must be live (< 250 ms) to be useful.",
+      "verified": true,
+      "holds": true,
+      "kind": "goal",
+      "note": "User: must be live."
+    },
+    {
+      "id": "A3",
+      "text": "The people who need to talk are beyond direct phone-to-phone radio range.",
+      "verified": false,
+      "kind": "human",
+      "note": "User: distance varies a lot."
+    },
+    {
+      "id": "A4",
+      "text": "Coverage is absent (binary), not weak or intermittent.",
+      "verified": true,
+      "holds": false,
+      "kind": "physical",
+      "note": "User: weak and patchy."
+    },
+    {
+      "id": "A5",
+      "text": "Every phone needs its own connection to the network.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A6",
+      "text": "All speech matters equally, so losing any of it is equally bad.",
+      "verified": false,
+      "kind": "goal"
+    },
+    {
+      "id": "A7",
+      "text": "Phone radios (Bluetooth, Wi-Fi) cannot reach far enough in forest to link crew members directly.",
+      "verified": true,
+      "kind": "physical",
+      "holds": true,
+      "note": "P-002/E1: 2.4 GHz phone links reach ~20-50 m in forest."
+    },
+    {
+      "id": "A8",
+      "text": "The OS lets an app keep local peer-to-peer audio running in the background.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A9",
+      "text": "A message that arrives late is worthless.",
+      "verified": true,
+      "holds": true,
+      "kind": "goal",
+      "note": "User: no delay acceptable."
+    },
+    {
+      "id": "A10",
+      "text": "Live voice needs the current bitrate and an unbroken session; a short fade must break the call.",
+      "verified": true,
+      "kind": "technical",
+      "holds": false,
+      "note": "E1: fades under ~10 s do not break the session."
+    },
+    {
+      "id": "A11",
+      "text": "When the link fails, nobody needs to know what was lost; silence is unambiguous.",
+      "verified": false,
+      "kind": "human"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C1",
+      "text": "Phones have only cellular, Wi-Fi, Bluetooth (and NFC/UWB) radios; no PMR446 or LoRa.",
+      "type": "hard"
+    },
+    {
+      "id": "C2",
+      "text": "No extra hardware beyond phone + Bluetooth muff (product principle).",
+      "type": "soft"
+    },
+    {
+      "id": "C3",
+      "text": "2.4 GHz is strongly attenuated by foliage and walls.",
+      "type": "hard"
+    },
+    {
+      "id": "C4",
+      "text": "iOS limits background local networking.",
+      "type": "assumed"
+    },
+    {
+      "id": "C5",
+      "text": "Offline operation is out of v1 scope.",
+      "type": "soft"
+    },
+    {
+      "id": "C6",
+      "text": "Voice must stay live: no store-and-forward.",
+      "type": "hard"
+    }
+  ],
+  "conventional_solutions": [
+    "Local mode via Wi-Fi Direct or a BLE mesh (the spec's own K-06 answer)",
+    "4G booster, or a mobile router with an external antenna on the vehicle",
+    "Satellite connectivity (Starlink) on site",
+    "Bridge to PMR446 radios",
+    "Fall back to SMS or voice messages when offline (also ruled out: must be live)",
+    "Better reconnection logic",
+    "Add packet-loss redundancy (already done: RED + DTX)",
+    "A carrier with better coverage, or dual SIM"
+  ],
+  "transformations": [
+    {
+      "operator": "inversion",
+      "world": "Patchiness is a resource: coverage varies across space and time, so at most moments someone in the crew has signal.",
+      "breaks": [
+        "A4",
+        "A5"
+      ],
+      "question": "Is the crew as a whole nearly always connected even when individuals are not?"
+    },
+    {
+      "operator": "elimination",
+      "world": "No server between people who are close: nearby voice goes phone-to-phone, and the server only bridges distant members. Close to the conventional 'local mode', except that it is hybrid and always on, not a separate offline mode.",
+      "breaks": [
+        "A1"
+      ],
+      "question": "At the distances crews actually work, can phones link directly in forest?"
+    },
+    {
+      "operator": "substitution",
+      "world": "One stream over one session is replaced by copies of each packet over several paths at once, so a fade on one path costs nothing.",
+      "breaks": [
+        "A5",
+        "A10"
+      ],
+      "question": "How much continuity does path diversity buy over a single path?"
+    },
+    {
+      "operator": "relocation",
+      "world": "The expensive part of recovery (reconnecting, setting up paths) is done before the fade: backup paths are kept warm all the time.",
+      "breaks": [
+        "A10"
+      ],
+      "question": "How long does recovery take today after a fade, and how much of it could be done in advance?"
+    },
+    {
+      "operator": "amplification",
+      "world": "Make fades longer and more frequent on purpose to expose the transport: does the outage grow with fade length smoothly, or jump at thresholds?",
+      "breaks": [
+        "A4",
+        "A10"
+      ],
+      "question": "Is the user-visible outage the fade itself, or the recovery after it?"
+    },
+    {
+      "operator": "decomposition",
+      "world": "The channel is three things: presence (who can hear me now), the voice path, and knowing that something was lost. Today all three die together, silently.",
+      "breaks": [
+        "A11"
+      ],
+      "question": "Does a speaker know when nobody heard them?"
+    }
+  ],
+  "collisions": [
+    {
+      "worlds": [
+        "Voice must be live and continuous (verified)",
+        "Every single link fades for seconds (verified)"
+      ],
+      "conflict": "One radio path cannot be both live and continuous through fades.",
+      "construction": "Separation in space and function: send every packet over all paths available right now (own cellular, via a nearby crew-mate's phone that has signal, directly to nearby listeners). The crew's union of links is more continuous than any one phone's.",
+      "question": "Is the union of the crew's links continuous where single links are not, and can phones reach each other at crew distances?",
+      "spawned": "P-002"
+    },
+    {
+      "worlds": [
+        "Silence means nobody is talking",
+        "Silence means I am cut off"
+      ],
+      "conflict": "On a digital channel both sound identical; on the analog radio, range edge sounds like static.",
+      "construction": "Separation on condition: make link state audible. Receivers acknowledge each utterance, the speaker hears a short 'copy' tone only if someone actually received it, and losing the channel has its own sound.",
+      "question": "Does making delivery audible change how crews behave in patchy coverage?",
+      "spawned": "P-003"
+    },
+    {
+      "worlds": [
+        "Weak links give little capacity, in bursts",
+        "Kåpan sends Opus at a fixed preset continuously"
+      ],
+      "conflict": "The stream asks more than the link gives at the edge.",
+      "construction": "Separation on condition: the bitrate follows the link. This is ordinary adaptive bitrate, the same mechanism as the known one, so it was not spawned. It is tested as H2 instead.",
+      "question": "Is Kåpan's bitrate well above what intelligible speech needs?",
+      "spawned": null
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "kind": "desk-research",
+      "question": "From the livekit-client source used by Kåpan: after a fade of d seconds, how long until audio flows again, with the same IP and with a new IP?",
+      "discriminates": [
+        "H1",
+        "H5"
+      ],
+      "predictions": {
+        "H1": "Audio resumes within ~0.5 s of the link returning, for any d.",
+        "H5": "For realistic d, recovery adds several seconds (backoff, ICE restart, full rejoin)."
+      },
+      "cost": "30 min, run in session (read source from the npm registry)",
+      "status": "done",
+      "result": "Model run (experiments/p001_e1_outage.py) on timings read from the actual sources: livekit-client 2.21.0 retries after 0, 0.3, 1.2, 2.7, 4.8 s, then 7 s x5 (+<=1 s jitter), then gives up; livekit-server v1.13.11 pings every 5 s with a 15 s timeout; Kåpan sets 'idle' on Disconnected and never rejoins. The 'online' fast path is web-only, so it is absent on phones. Results: fades <= 10 s cost only the fade (+0.3 s assumed resume). Fades of 15-45 s add a median of 3-4 s (p90 4-8.5 s). A total fade of ~60 s or more drops the user permanently (40% at 60 s, 100% at 90 s); on a weak link where attempts hang, the cliff moves to ~2-4 min. Assumptions not measured: total fade, same IP afterwards, resume 0.3 s without reconnect and 1.5 s with.",
+      "anomalies": [
+        "Coverage comes back but the channel doesn't: after ~1 min without network Kåpan is off the channel for good, silently, until someone rejoins by hand.",
+        "A total outage drops you sooner (~1 min) than a weak link (~4 min): failing fast uses up the 10 retries faster.",
+        "Spec N-06 requires automatic reconnection < 10 s; the code has no rejoin at all after LiveKit gives up."
+      ]
+    },
+    {
+      "id": "E2",
+      "kind": "desk-research",
+      "question": "What bitrate does Kåpan actually publish, and how does it compare with the lowest Opus bitrate known to keep speech intelligible?",
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": "Kåpan's rate is already near the minimum, so capacity is not the lever.",
+        "H2": "Kåpan's rate is several times the minimum."
+      },
+      "cost": "20 min, run in session",
+      "status": "done",
+      "result": "Kåpan sets only dtx and red. livekit-client 2.21.0 then fills in audioPreset = AudioPresets.music = 48 kbit/s (src/room/defaults.ts, track/options.ts), with RED redundancy on top. Spec N-02 says 24-32 kbit/s. Opus guidance (RFC 6716, from memory) is 8-12 kbit/s for narrowband and 16-20 kbit/s for wideband speech; LiveKit's own presets are telephone 12 and speech 24 kbit/s. So Kåpan asks 2-4x what intelligible speech needs. Whether weak site uplinks can carry 48 kbit/s + RED + ~20 kbit/s packet overhead is not measured.",
+      "anomalies": [
+        "Spec/code mismatch: the voice channel runs LiveKit's 'music' preset (48 kbit/s) because the default was never overridden. Not seeded: setting audioPreset to speech is a one-line conventional fix, now justified by this experiment."
+      ]
+    }
+  ],
+  "collapse": {
+    "verdict": "misframed",
+    "date": "2026-12-01",
+    "note": "'No coverage, no channel' is wrong both ways. Short fades cost only the fade, while long fades cost the channel for good, even after coverage returns. The problem splits into radio continuity during fades (P-002 -> P-005) and a session that dies silently (P-004, P-003)."
+  },
+  "scores": {
+    "V": 5,
+    "I": 4,
+    "D": 2,
+    "F": 4,
+    "C": 1
+  },
+  "score_notes": "V 5: the channel works where the work is, which is the product's reason to exist. I 4: E1 can move the problem from radio to software. D 2: transport tuning is a known framing.",
+  "offspring": [
+    "P-002",
+    "P-003",
+    "P-004"
+  ],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "event": "created (intake)"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "M1 draft: 4 competing hypotheses, 9 assumptions; questions sent to user"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "user answers: patchy coverage, varying distance, continuous live talk, no delay. H4 refuted, A4 false, A2/A9 hold"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "offspring P-002 (collision:live-and-continuous x every-link-fades)"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "offspring P-003 (collision:silence-means-quiet x silence-means-cut-off)"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "M2 six transformations, M3 three collisions, M4 two experiments with predictions recorded before running"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "offspring P-004 (seed:P-001/E1)"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "M5: E1 and E2 run in session; H1 supported, H3/H5 refuted; verdict misframed"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "status active -> abandoned: misframed: short fades cost only the fade; long fades cost the channel for good (E1)"
+    }
+  ]
+}

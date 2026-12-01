@@ -1,0 +1,189 @@
+{
+  "id": "P-002",
+  "title": "Phone mic as speech-onset trigger and bridge",
+  "parent": "P-001",
+  "origin": "collision:always-ready x full-quality",
+  "created": "2026-11-30",
+  "status": "active",
+  "phenomenon": "In VOX the muff mic is kept open all day mainly to notice when the wearer starts to speak. Detection and transmission are bundled in one microphone on one Bluetooth link.",
+  "statement": "Can onset detection and onset capture move to the phone's built-in mic, which can run alongside A2DP, so the muff mic and HFP are needed only while the wearer is actually speaking?",
+  "observations": [
+    {
+      "id": "O1",
+      "text": "The phone mic with good noise suppression works 'surprisingly well' except in really loud noise. Spec §7.3.",
+      "source": "reported"
+    },
+    {
+      "id": "O2",
+      "text": "Vivox's Android docs: with A2DP there is no simultaneous capture and render on the headset, so handsets capture from the phone mic. Hand and pocket noise is audible.",
+      "source": "reported"
+    },
+    {
+      "id": "O3",
+      "text": "The phone sits in a chest pocket, roughly 20-30 cm from the mouth.",
+      "source": "assumed"
+    }
+  ],
+  "measurable_effect": "Onset detection latency (ms), missed own onsets (%) and false triggers per hour, measured from a chest-pocket phone in real work noise.",
+  "causal_hypotheses": [
+    {
+      "id": "H1",
+      "text": "VAD on a chest-pocket phone mic detects the wearer's onsets within ~200 ms with few false triggers in typical work noise.",
+      "status": "open",
+      "falsifier": "More than 10% of own onsets missed, or more than ~5 false triggers per hour."
+    },
+    {
+      "id": "H2",
+      "text": "At the chest, the wearer's voice cannot be separated from colleagues' voices and machine transients; false triggers dominate.",
+      "status": "open",
+      "falsifier": "Recordings show few triggers on other people's speech."
+    },
+    {
+      "id": "H3",
+      "text": "Both platforms can run built-in-mic capture alongside A2DP output and switch the input to the HFP mic mid-capture, reliably enough for a product.",
+      "status": "open",
+      "falsifier": "On the user's own phones the output leaves the muff, or the capture restarts with a gap of more than ~300 ms beyond the BT switch itself."
+    },
+    {
+      "id": "H4",
+      "text": "Routing built-in mic plus A2DP is unreliable (it depends on OS version, device and call order), so the bridge architecture is fragile whatever the detection quality.",
+      "status": "open",
+      "falsifier": "A prototype runs it cleanly on the target iOS and Android versions."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "The phone is carried on the body (chest pocket), not in a bag or a vehicle.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A2",
+      "text": "The OS lets the app change the input route mid-stream without restarting the WebRTC capture.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A3",
+      "text": "A bridged onset from a worse mic, crossfaded into the muff mic, is acceptable to listeners.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A4",
+      "text": "Own voice and other voices can be told apart at the chest by level and proximity.",
+      "verified": false,
+      "kind": "physical"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C1",
+      "text": "No custom hardware on the muff.",
+      "type": "soft"
+    },
+    {
+      "id": "C2",
+      "text": "The phone mic must not be the main transmission path in loud noise.",
+      "type": "assumed"
+    }
+  ],
+  "conventional_solutions": [
+    "A better VAD model on the muff mic",
+    "Use the phone mic for everything (spec option 3)",
+    "A throat or bone-conduction mic accessory"
+  ],
+  "mechanism_note": "The known version is 'use the phone mic instead of the headset mic'. The difference is that here the phone mic is only a trigger and a bridge for the first few hundred ms, never the main path: detection and transmission are split across two mics on two audio routes.",
+  "prior_art": [
+    {
+      "text": "Not found in a quick search (2026-11-30). Loosely related: a patent on switching A2DP to SCO when a telephony signal is detected, which triggers on the host stream, not a mic VAD.",
+      "source": "web search"
+    },
+    {
+      "text": "Earbuds commonly use a voice-pickup accelerometer for own-voice detection. That is the same split-the-jobs idea, inside one device.",
+      "source": "from memory"
+    }
+  ],
+  "transformations": [],
+  "collisions": [],
+  "experiments": [
+    {
+      "id": "E1",
+      "kind": "measurement",
+      "question": "How fast and how cleanly does a chest-pocket phone mic detect the wearer's own speech onsets in real work noise?",
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": ">= 90% of own onsets detected within 200 ms; < 5 false triggers per hour.",
+        "H2": "Many triggers coincide with colleagues' speech or machine transients; precision < 50%."
+      },
+      "cost": "2 h on site with two phones (one in the chest pocket recording its own mic, one paired to the muff recording ground truth), plus analysis Claude can run on the recordings",
+      "status": "planned",
+      "result": null,
+      "anomalies": []
+    },
+    {
+      "id": "E2",
+      "kind": "desk-research",
+      "question": "Is built-in-mic input with A2DP output a supported, stable configuration on iOS and Android?",
+      "discriminates": [
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H3": "Documented and reported to work across current OS versions.",
+        "H4": "Undocumented, or many reports of it breaking on some versions or devices."
+      },
+      "cost": "15 min, run in session",
+      "status": "done",
+      "result": "iOS: mixed. Apple forum reports say it has been possible since iOS 10 (playAndRecord + allowBluetoothA2DP, then setPreferredInput to the built-in mic). Several reports (mostly iOS 17, AirPods Pro 2) say output then falls back to the speaker. No authoritative Apple statement found in a quick search. Android: not checked yet. Leans toward H4 on iOS, but not conclusive. Sources: developer.apple.com/forums threads 5787, 784318, 737904, 742524; Vivox Android BT docs.",
+      "anomalies": [
+        "Kåpan's own iOS session already uses playAndRecord + allowBluetoothA2DP (spec §7.2), so the reported speaker fallback could also affect the existing PTT A2DP path, not just this idea."
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "prototype",
+      "question": "On the user's own phones and muffs: capture from the built-in mic while Spotify plays on A2DP, then switch input to the muff's HFP mic mid-capture. Does output stay on the muff, and how long is the gap?",
+      "discriminates": [
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H3": "Output stays on the muff; the capture continues; the gap is roughly the BT switch time only.",
+        "H4": "Output jumps to the speaker, the capture restarts, or the behaviour differs between runs."
+      },
+      "cost": "1 day in client/ native audio modules",
+      "status": "planned",
+      "result": null,
+      "anomalies": []
+    }
+  ],
+  "collapse": null,
+  "scores": {
+    "V": 4,
+    "I": 4,
+    "D": 3,
+    "F": 5,
+    "C": 2
+  },
+  "score_notes": "I 4: E1 can kill the detection half outright, and E3 the routing half. D 3: people in the field would argue that the phone mic is useless in noise, but here it only has to trigger, not carry speech. C 2: half a day plus a prototype day. E2 nudged risk up on iOS without changing the scores.",
+  "offspring": [],
+  "history": [
+    {
+      "date": "2026-11-30",
+      "event": "created (collision:always-ready x full-quality)"
+    },
+    {
+      "date": "2026-11-30",
+      "event": "M1 model; E2 desk research run in session: iOS routing support is mixed, see result"
+    },
+    {
+      "date": "2026-11-30",
+      "event": "E2 desk research done: iOS built-in mic + A2DP routing is mixed (speaker-fallback reports on iOS 17); Android unchecked. Anomaly flagged for the existing PTT path."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "eclipse",
+  "version": "0.1.0",
+  "description": "ECLIPSE: evolve problems instead of solving them. Models why a problem exists, mutates and collides its assumptions, designs discriminating experiments, and keeps a versioned population of problems across sessions.",
+  "author": {"name": "rangsjo"},
+  "homepage": "https://github.com/rangsjo/eclipse-method",
+  "repository": "https://github.com/rangsjo/eclipse-method",
+  "license": "MIT",
+  "keywords": ["problem-solving", "innovation", "reframing", "experiments", "method"]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "P-003",
+  "title": "Make being cut off audible",
+  "parent": "P-001",
+  "origin": "collision:silence-means-quiet x silence-means-cut-off",
+  "created": "2026-12-01",
+  "status": "active",
+  "phenomenon": "On Kåpan's digital channel, 'nobody is talking' and 'I am cut off' sound identical: silence. On the analog radio it replaces, drifting out of range sounds like static.",
+  "statement": "If coverage stays patchy whatever we do, can the channel tell the ear, per utterance, whether anyone heard it, so the crew adapts like they do with radio static?",
+  "observations": [
+    {
+      "id": "O1",
+      "text": "Connection state is shown only on screen (reconnecting/idle). useChannel.ts.",
+      "source": "reported"
+    },
+    {
+      "id": "O2",
+      "text": "Kåpan already plays tones (roger beep, PTT tone) into the muffs. Spec etapp 3-4.",
+      "source": "reported"
+    },
+    {
+      "id": "O3",
+      "text": "Users do not look at the screen while working (gloves, UC8).",
+      "source": "reported"
+    }
+  ],
+  "measurable_effect": "Utterances that nobody received and the speaker did not notice, per day.",
+  "causal_hypotheses": [
+    {
+      "id": "H1",
+      "text": "When delivery is audible (a 'copy' tone generated only when another phone received the utterance), crews in patchy coverage repeat, move or wait, and fewer messages are lost unnoticed.",
+      "status": "open",
+      "falsifier": "Over a week with the tone, unnoticed losses do not drop."
+    },
+    {
+      "id": "H2",
+      "text": "Confirmation tones become noise; within days they are ignored or turned off.",
+      "status": "open",
+      "falsifier": "Users keep the tone on and react to its absence after a week."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "Receivers can acknowledge an utterance quickly enough (< 1 s after it ends) for the tone to feel connected to it.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A2",
+      "text": "Users learn the meaning of a missing tone without training.",
+      "verified": false,
+      "kind": "human"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C1",
+      "text": "Tones must not mask speech or the duck.",
+      "type": "soft"
+    }
+  ],
+  "conventional_solutions": [
+    "A 'reconnecting' banner or vibration",
+    "Read receipts on screen"
+  ],
+  "mechanism_note": "The known version is a connection indicator on the screen. The difference is that this is a receiver-generated roger beep: proof of delivery per utterance, in the ear, where attention is.",
+  "prior_art": [
+    {
+      "text": "Not checked yet.",
+      "source": "-"
+    }
+  ],
+  "transformations": [],
+  "collisions": [],
+  "experiments": [
+    {
+      "id": "E1",
+      "kind": "prototype",
+      "question": "Web client with simulated drops and a receiver-generated copy tone; two users work with it for a day. Do they notice and react when the tone is missing?",
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": "Users repeat or move after a missing tone in most cases.",
+        "H2": "Users stop reacting to the tone by the end of the day."
+      },
+      "cost": "1-2 days to build in web/, plus a day of use",
+      "status": "planned",
+      "result": null,
+      "anomalies": []
+    }
+  ],
+  "collapse": null,
+  "scores": {
+    "V": 5,
+    "I": 3,
+    "D": 3,
+    "F": 4,
+    "C": 3
+  },
+  "score_notes": "V raised 4 -> 5 after P-001/E1: people can be silently off the channel for the rest of the day, so audible link state is now a safety issue. C 3: needs a prototype and real users.",
+  "offspring": [],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "event": "created (collision:silence-means-quiet x silence-means-cut-off)"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "M1 model and M4 experiment planned"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "rescored V 4 -> 5 after P-001/E1 showed silent permanent exits"
+    }
+  ]
+}

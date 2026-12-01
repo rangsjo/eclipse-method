@@ -1,0 +1,12 @@
+{
+  "title": "Kåpan: the channel dies where the work is (K-06)",
+  "description": "ECLIPSE on risk K-06 (docs/KRAVSPECIFIKATION.md §11): Kåpan carries voice over 4G/5G to a server, but the muffs are used in forests, basements and rural sites with poor coverage. The spec defers it to 'evaluate local mode (Wi-Fi/mesh) in v2'.",
+  "created": "2026-12-01",
+  "weights": {
+    "V": 1.0,
+    "I": 1.0,
+    "D": 1.0,
+    "F": 1.0,
+    "C": 1.0
+  }
+}

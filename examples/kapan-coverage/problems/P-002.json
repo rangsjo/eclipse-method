@@ -1,0 +1,181 @@
+{
+  "id": "P-002",
+  "title": "The crew as one antenna",
+  "parent": "P-001",
+  "origin": "collision:live-and-continuous x every-link-fades",
+  "created": "2026-12-01",
+  "status": "dormant",
+  "phenomenon": "Coverage is patchy and the crew is spread out, so at a given moment some phones have signal and others do not. Today each phone stands or falls on its own link.",
+  "statement": "Can each phone's voice packets travel over whichever crew-mate's link works right now, so the crew is connected whenever any member is?",
+  "observations": [
+    {
+      "id": "O1",
+      "text": "Coverage is weak and patchy; distances between crew members vary a lot. User.",
+      "source": "reported"
+    },
+    {
+      "id": "O2",
+      "text": "Opus voice at 16-32 kbit/s needs far less than any phone radio's raw rate.",
+      "source": "reported"
+    }
+  ],
+  "measurable_effect": "Share of time at least one path exists from each member to the others, compared with the single-link share.",
+  "causal_hypotheses": [
+    {
+      "id": "H1",
+      "text": "Phone radios reach far enough in forest (>= 100 m between two people) for crew-mates to relay for each other a useful share of the time.",
+      "status": "refuted",
+      "falsifier": "Link margin goes negative before ~50 m in forest for every phone radio.",
+      "note": "E1: no phone radio keeps margin beyond ~55 m in forest even with optimistic assumptions."
+    },
+    {
+      "id": "H2",
+      "text": "In forest, phone-to-phone links reach only a few tens of metres; relaying helps only when people are close, which is when they least need radio.",
+      "status": "supported",
+      "falsifier": "A phone radio keeps positive margin beyond 100 m in forest.",
+      "note": "E1: 11-56 m in forest depending on body loss and density."
+    },
+    {
+      "id": "H3",
+      "text": "Coverage holes are shared: crew-mates lose signal together (same valley, same basement), so a nearby crew-mate rarely has signal when you don't.",
+      "status": "open",
+      "falsifier": "Signal logs show individual holes that a crew-mate within range does not share."
+    },
+    {
+      "id": "H4",
+      "text": "Holes are mostly individual (body shadowing, phone in a pocket, a rock or a machine in the way), so a nearby crew-mate often has signal when you don't.",
+      "status": "open",
+      "falsifier": "Signal logs show holes are almost always shared by nearby members."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "The phone sits in a chest or trouser pocket on the body, which absorbs part of the signal.",
+      "verified": false,
+      "kind": "human",
+      "note": "E1 shows this is the biggest single term; seeded as P-005."
+    },
+    {
+      "id": "A2",
+      "text": "Both iOS and Android allow a background app to keep a phone-to-phone link open.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A3",
+      "text": "Relaying through a crew-mate adds little latency (< 50 ms).",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A4",
+      "text": "Crew-mates accept that their phone carries others' voice (battery, data).",
+      "verified": false,
+      "kind": "human"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C1",
+      "text": "Only phone radios: cellular, Wi-Fi 2.4/5 GHz, Bluetooth.",
+      "type": "hard"
+    },
+    {
+      "id": "C2",
+      "text": "2.4 GHz foliage loss grows with the depth of vegetation.",
+      "type": "hard"
+    }
+  ],
+  "conventional_solutions": [
+    "BLE or Wi-Fi Direct mesh as a separate offline mode",
+    "Bonded cellular on a vehicle router",
+    "Push-to-talk apps that fall back to local Wi-Fi"
+  ],
+  "mechanism_note": "The known version is a mesh 'offline mode' that switches on when the internet is gone. The difference is that every path is used at once, all the time, and the crew's spatial spread is the source of diversity. In wireless research this is known as cooperative diversity or user cooperation (from memory); as a product for phone-based crew voice it was not found.",
+  "prior_art": [
+    {
+      "text": "Cooperative diversity / user cooperation (Sendonaris, Erkip, Aazhang, early 2000s).",
+      "source": "from memory"
+    }
+  ],
+  "transformations": [],
+  "collisions": [],
+  "experiments": [
+    {
+      "id": "E1",
+      "kind": "calculation",
+      "question": "Link budget between two phones carried on the body in forest, 10-300 m, for BLE 1M, BLE Coded S8 and Wi-Fi 2.4 GHz: at what distance does the margin go negative?",
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": "At least one radio keeps positive margin beyond 100 m in moderate forest.",
+        "H2": "Every radio loses margin before ~50-100 m in forest."
+      },
+      "cost": "30 min, run in session",
+      "status": "done",
+      "result": "Calculation (experiments/p002_e1_linkbudget.py) at 2.44 GHz: phones at 1.2 m, two-ray ground model + Weissberger foliage, 10 dB fade margin, radio figures from memory. Max range with 8 dB body loss per end (dense / sparse forest / open field): BLE 1M 11/17/24 m, BLE Coded 19/32/53 m, Wi-Fi MCS0 15/25/43 m. With an optimistic 3 dB body loss: dense 22-37 m, sparse 37-56 m, open 60-95 m. At 100 m in dense forest every radio is 37-45 dB short; removing body loss and fade margin entirely still leaves it 10-19 dB short.",
+      "anomalies": [
+        "Body loss is the swing factor: going from 15 dB to 3 dB per end changes range 5-10x, more than the choice of radio. Where the phone sits matters more than which radio it uses."
+      ]
+    },
+    {
+      "id": "E2",
+      "kind": "measurement",
+      "question": "During a normal work day, 2-3 crew members each run a signal logger (RSRP + GPS every second). Are holes shared or individual?",
+      "discriminates": [
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H3": "When one member loses signal, members within 100 m have also lost it more than ~80% of the time.",
+        "H4": "Members within 100 m still have signal in more than ~40% of one member's holes."
+      },
+      "cost": "One work day, free signal-logger apps; Claude analyses the CSV files",
+      "status": "dropped",
+      "result": null,
+      "anomalies": [],
+      "note": "Dropped: with no local link beyond ~50 m there is nothing to relay over, so whether holes are shared no longer decides anything here."
+    }
+  ],
+  "collapse": {
+    "verdict": "smaller",
+    "date": "2026-12-01",
+    "note": "Relaying through crew-mates works only within ~20-50 m in forest, which is when people need radio least. Same idea, much less of it."
+  },
+  "scores": {
+    "V": 2,
+    "I": 1,
+    "D": 3,
+    "F": 4,
+    "C": 2
+  },
+  "score_notes": "After E1: V 2, useful only at short range. I 1: no discriminating experiment left. Dormant.",
+  "offspring": [
+    "P-005"
+  ],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "event": "created (collision:live-and-continuous x every-link-fades)"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "M1 model and M4 experiments with predictions recorded"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "offspring P-005 (seed:P-002/E1)"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "M5: E1 run in session; H1 refuted, H2 supported; verdict smaller; E2 dropped"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "status active -> dormant: smaller: phone-to-phone reach in forest ~20-50 m (E1)"
+    }
+  ]
+}

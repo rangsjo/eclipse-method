@@ -1,0 +1,16 @@
+{
+  "name": "eclipse-method",
+  "owner": {"name": "rangsjo"},
+  "metadata": {
+    "description": "The ECLIPSE problem-evolution method as a Claude Code plugin.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "eclipse",
+      "source": "./plugins/eclipse",
+      "description": "Evolve problems instead of solving them: existence models, mutation operators, assumption collisions, discriminating experiments and a ranked problem population.",
+      "version": "0.1.0"
+    }
+  ]
+}

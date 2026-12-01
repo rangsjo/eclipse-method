@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rangsjo/eclipse-method/problem.schema.json",
+  "title": "ECLIPSE problem object",
+  "description": "One problem formulation in an ECLIPSE garden. See METHOD.md §4-§6. Referential rules (parent links, hypothesis and assumption references) are checked by garden.py validate, not by this schema.",
+  "type": "object",
+  "required": [
+    "id", "title", "parent", "origin", "created", "status", "phenomenon", "statement",
+    "observations", "measurable_effect", "causal_hypotheses", "assumptions", "constraints",
+    "conventional_solutions", "transformations", "collisions", "experiments", "collapse",
+    "scores", "offspring", "history"
+  ],
+  "properties": {
+    "id": {"$ref": "#/$defs/problemId"},
+    "title": {"type": "string", "minLength": 1},
+    "parent": {"oneOf": [{"$ref": "#/$defs/problemId"}, {"type": "null"}]},
+    "origin": {
+      "type": "string",
+      "pattern": "^(intake|mutation:.+|collision:.+|seed:P-\\d{3,}/E\\d+)$"
+    },
+    "created": {"$ref": "#/$defs/date"},
+    "status": {"enum": ["active", "dormant", "eliminated", "abandoned", "solved"]},
+    "phenomenon": {"type": "string"},
+    "statement": {"type": "string"},
+    "observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}},
+    "measurable_effect": {"type": "string"},
+    "causal_hypotheses": {"type": "array", "items": {"$ref": "#/$defs/hypothesis"}},
+    "assumptions": {"type": "array", "items": {"$ref": "#/$defs/assumption"}},
+    "constraints": {"type": "array", "items": {"$ref": "#/$defs/constraint"}},
+    "conventional_solutions": {"type": "array", "items": {"type": "string"}},
+    "transformations": {"type": "array", "items": {"$ref": "#/$defs/transformation"}},
+    "collisions": {"type": "array", "items": {"$ref": "#/$defs/collision"}},
+    "experiments": {"type": "array", "items": {"$ref": "#/$defs/experiment"}},
+    "collapse": {"oneOf": [{"$ref": "#/$defs/collapse"}, {"type": "null"}]},
+    "scores": {"$ref": "#/$defs/scores"},
+    "score_notes": {"type": "string"},
+    "mechanism_note": {"type": "string"},
+    "prior_art": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text", "source"],
+        "properties": {"text": {"type": "string"}, "source": {"type": "string"}},
+        "additionalProperties": false
+      }
+    },
+    "notes": {"type": "string"},
+    "offspring": {"type": "array", "items": {"$ref": "#/$defs/problemId"}, "uniqueItems": true},
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "event"],
+        "properties": {"date": {"$ref": "#/$defs/date"}, "event": {"type": "string"}},
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "problemId": {"type": "string", "pattern": "^P-\\d{3,}$"},
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "observation": {
+      "type": "object",
+      "required": ["id", "text", "source"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^O\\d+$"},
+        "text": {"type": "string"},
+        "source": {"enum": ["measured", "reported", "assumed"]},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "hypothesis": {
+      "type": "object",
+      "required": ["id", "text", "status"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^H\\d+$"},
+        "text": {"type": "string"},
+        "status": {"enum": ["open", "supported", "refuted"]},
+        "falsifier": {"type": "string"},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "assumption": {
+      "type": "object",
+      "required": ["id", "text", "verified", "kind"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^A\\d+$"},
+        "text": {"type": "string"},
+        "verified": {"type": "boolean"},
+        "holds": {"type": "boolean"},
+        "kind": {"enum": ["physical", "technical", "economic", "organizational", "human", "goal"]},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "constraint": {
+      "type": "object",
+      "required": ["id", "text", "type"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^C\\d+$"},
+        "text": {"type": "string"},
+        "type": {"enum": ["hard", "soft", "assumed"]},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "transformation": {
+      "type": "object",
+      "required": ["operator", "world", "breaks", "question"],
+      "properties": {
+        "operator": {"enum": ["inversion", "elimination", "substitution", "relocation", "amplification", "decomposition"]},
+        "world": {"type": "string"},
+        "breaks": {"type": "array", "items": {"type": "string", "pattern": "^A\\d+$"}},
+        "question": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "collision": {
+      "type": "object",
+      "required": ["worlds", "conflict", "construction", "question", "spawned"],
+      "properties": {
+        "worlds": {"type": "array", "items": {"type": "string"}, "minItems": 2},
+        "conflict": {"type": "string"},
+        "construction": {"type": "string"},
+        "question": {"type": "string"},
+        "spawned": {"oneOf": [{"$ref": "#/$defs/problemId"}, {"type": "null"}]}
+      },
+      "additionalProperties": false
+    },
+    "experiment": {
+      "type": "object",
+      "required": ["id", "kind", "question", "discriminates", "predictions", "cost", "status", "result", "anomalies"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^E\\d+$"},
+        "kind": {"enum": ["calculation", "simulation", "measurement", "prototype", "observation", "organizational", "desk-research"]},
+        "question": {"type": "string"},
+        "discriminates": {"type": "array", "items": {"type": "string", "pattern": "^H\\d+$"}},
+        "predictions": {
+          "type": "object",
+          "propertyNames": {"pattern": "^H\\d+$"},
+          "additionalProperties": {"type": "string"}
+        },
+        "cost": {"type": "string"},
+        "status": {"enum": ["planned", "running", "done", "dropped"]},
+        "result": {"type": ["string", "null"]},
+        "anomalies": {"type": "array", "items": {"type": "string"}},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "collapse": {
+      "type": "object",
+      "required": ["verdict", "note"],
+      "properties": {
+        "verdict": {"enum": ["smaller", "moved", "gone", "different", "misframed", "opportunity", "unchanged"]},
+        "note": {"type": "string"},
+        "date": {"$ref": "#/$defs/date"}
+      },
+      "additionalProperties": false
+    },
+    "score": {"oneOf": [{"type": "number", "minimum": 0, "maximum": 5}, {"type": "null"}]},
+    "scores": {
+      "type": "object",
+      "required": ["V", "I", "D", "F", "C"],
+      "properties": {
+        "V": {"$ref": "#/$defs/score"},
+        "I": {"$ref": "#/$defs/score"},
+        "D": {"$ref": "#/$defs/score"},
+        "F": {"$ref": "#/$defs/score"},
+        "C": {"$ref": "#/$defs/score"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

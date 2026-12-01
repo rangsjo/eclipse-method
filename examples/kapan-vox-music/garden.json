@@ -1,0 +1,12 @@
+{
+  "title": "Kåpan: music quality vs. an always-ready mic",
+  "description": "ECLIPSE cycle 1 on decision D-01 (docs/BESLUT.md): in VOX mode HFP stays open all day, so music is narrowband. D-01 accepts that trade-off. Is it actually unavoidable?",
+  "created": "2026-11-30",
+  "weights": {
+    "V": 1.0,
+    "I": 1.0,
+    "D": 1.0,
+    "F": 1.0,
+    "C": 1.0
+  }
+}

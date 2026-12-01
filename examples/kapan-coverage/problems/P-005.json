@@ -1,0 +1,60 @@
+{
+  "id": "P-005",
+  "title": "The body is the dead zone",
+  "parent": "P-002",
+  "origin": "seed:P-002/E1",
+  "created": "2026-12-01",
+  "status": "active",
+  "phenomenon": "In the link budget, where the phone sits on the body (3 vs 15 dB loss per end) changes range more than the choice of radio. The same body sits between the phone and the cell tower, and phones ride in trouser pockets and under jackets.",
+  "statement": "Is part of the 'patchy coverage' self-inflicted by where the phone is carried? Since the muff does all the audio, the phone could ride anywhere: shoulder, helmet, outer chest pocket.",
+  "observations": [
+    {"id": "O1", "text": "P-002/E1: body loss of 3 vs 15 dB per end changes 2.4 GHz range 5-10x.", "source": "reported"},
+    {"id": "O2", "text": "Coverage at sites is weak and patchy (user).", "source": "reported"},
+    {"id": "O3", "text": "Rural cellular mostly runs on low bands (700-900 MHz), where body loss is smaller than at 2.4 GHz (from memory), so the cellular effect may be weaker than the Bluetooth one.", "source": "assumed"},
+    {"id": "O4", "text": "With Kåpan, the phone never needs to be near the mouth, ear or hand: the muff does all the audio.", "source": "reported"}
+  ],
+  "measurable_effect": "Cellular signal (RSRP, dBm) at the same weak spot, by where the phone is carried.",
+  "causal_hypotheses": [
+    {"id": "H1", "text": "Carrying the phone high and outside the body (shoulder strap, helmet, outer chest pocket) gives >= 6 dB more cellular signal than a trouser or inner pocket, enough to turn many weak spots usable.", "status": "open", "falsifier": "< 3 dB difference between positions at the same spots."},
+    {"id": "H2", "text": "Placement barely matters on cellular low bands (< 3 dB); the patchiness belongs to the network, not the body.", "status": "open", "falsifier": ">= 6 dB difference between positions."}
+  ],
+  "assumptions": [
+    {"id": "A1", "text": "Workers will carry the phone somewhere else (gloves, safety rules, rain, chainsaw trousers).", "verified": false, "kind": "human"},
+    {"id": "A2", "text": "A 6 dB gain moves a meaningful share of time from 'no service' to 'weak but usable'.", "verified": false, "kind": "physical"},
+    {"id": "A3", "text": "The muff's Bluetooth link still works from the new position (head to shoulder is ~30 cm).", "verified": false, "kind": "technical"}
+  ],
+  "constraints": [
+    {"id": "C1", "text": "No extra hardware (product principle). A strap or helmet clip is borderline.", "type": "soft"}
+  ],
+  "conventional_solutions": [
+    "External antenna or booster",
+    "A better phone or another carrier"
+  ],
+  "mechanism_note": "The physics is known: body and hand loss of handsets is well documented in RF engineering (from memory). The known version is 'buy a booster'. The difference is not physics but a free behavioural lever that Kåpan itself creates: because the muff does all the audio, the phone no longer has any reason to sit low on the body.",
+  "prior_art": [
+    {"text": "Body/hand loss of handsets: known (from memory). Not found as advice for headset-based crew comms in a quick look; not searched.", "source": "from memory"}
+  ],
+  "transformations": [],
+  "collisions": [],
+  "experiments": [
+    {
+      "id": "E1",
+      "kind": "measurement",
+      "question": "At 3-5 weak spots on a site, read cellular signal (Android: a free signal app or Settings > About > SIM status; iPhone: field test mode) with the phone in a trouser pocket, an inner chest pocket and high outside (shoulder strap or helmet). 30 s per position.",
+      "discriminates": ["H1", "H2"],
+      "predictions": {"H1": "High-outside beats trouser pocket by >= 6 dB at most spots.", "H2": "Differences < 3 dB at most spots."},
+      "cost": "30 min on site, free",
+      "status": "planned",
+      "result": null,
+      "anomalies": []
+    }
+  ],
+  "collapse": null,
+  "scores": {"V": 4, "I": 4, "D": 2, "F": 5, "C": 0},
+  "score_notes": "V 4: possibly the cheapest coverage gain available. I 4: E1 settles it in half an hour. D 2: known physics, unusual lever. C 0: free. Cellular low bands may shrink the effect (O3); E1 decides.",
+  "offspring": [],
+  "history": [
+    {"date": "2026-12-01", "event": "created (seed:P-002/E1)"},
+    {"date": "2026-12-01", "event": "M1 model; M4: one experiment with predictions"}
+  ]
+}
