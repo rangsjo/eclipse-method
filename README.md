@@ -35,7 +35,8 @@ phenomenon → M1 existence model → M2 mutation → M3 collision
 - **M1** builds a model of what must be true for the problem to exist:
   observations, competing hypotheses, assumptions, constraints. It
   writes down the conventional answers and **bans them as the first
-  answer**.
+  answer**, but keeps the cheapest one as the **baseline** that
+  everything else has to beat.
 - **M2** applies six operators to the *conditions* of the problem:
   inversion, elimination, substitution, relocation, amplification and
   decomposition.
@@ -46,14 +47,19 @@ phenomenon → M1 existence model → M2 mutation → M3 collision
   predictions written down *before* anything runs.
 - **M5/M6** record what reality said, abandon dead framings instead of
   patching them, and turn anomalies into new problems.
-- **Select** ranks problems by `S = V + I + D + F − C`: value,
+- **Select** ranks problems by `S = V + I + D + F − C − E`: value,
   information value, distance from the usual framing, falsifiability,
-  minus cost.
+  minus the cost to test, minus the effort to apply the cheapest known
+  way out.
 
-Two rules carry the method:
+Three rules carry the method:
 - **Epistemic friction:** reward discovering unverified assumptions, not
   producing plausible ideas.
 - **The reality gate:** the AI never invents an experiment result.
+- **Simplest sufficient change:** ways out are sought up a ladder, from
+  remove, reconfigure and reuse to add and build. Anything that adds or
+  builds must say why the lower rungs would not do. An unusual framing
+  is welcome; unusual machinery has to pay for itself.
 
 ## When to use it
 
@@ -63,7 +69,8 @@ asking the wrong question; you can run cheap experiments over days or
 weeks.
 
 Poor fits: a bug, a feature, a lookup, anything needed within the hour,
-anything that can never be tested.
+anything that can never be tested, or a problem whose cheapest obvious
+fix is already good enough.
 
 ## Install
 
@@ -140,7 +147,7 @@ The method, the schema and the tool share one version number (see
 
 ## Status and honesty
 
-Version 0.1.0, experimental. The parts are not new: they borrow from
+Version 0.2.0, experimental. The parts are not new: they borrow from
 TRIZ, SCAMPER, Goldratt's evaporating cloud, Platt's strong inference
 and evolutionary search ([METHOD.md §11](METHOD.md#11-relation-to-prior-work)).
 What ECLIPSE specifies is the combination, and whether it beats plain

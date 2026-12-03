@@ -8,34 +8,117 @@
   "phenomenon": "Kåpan already ducks music 10-22 dB whenever anyone speaks. The HFP narrowband penalty and the ducking happen at the same moments of the day.",
   "statement": "If HFP is opened only around conversations (anticipated by remote speech, or on detected onset) and closed once the music starts to return, is the narrowband penalty imperceptible, and is the switch count per hour acceptable?",
   "observations": [
-    {"id": "O1", "text": "Duck levels are REMOTE_SINGLE 0.3, LOCAL_TALK 0.15 and CONVERSATION 0.08; hold 1200 ms, conversation window 3000 ms, release 600 ms. DuckingEngine.ts.", "source": "reported"},
-    {"id": "O2", "text": "Per-utterance switching was rejected because of switching noise and clipped word endings. Per-conversation switching moves the switch-back to after the hold, away from word endings. D-01.", "source": "reported"},
-    {"id": "O3", "text": "In a work channel, local utterances often follow remote speech within a few seconds (replies).", "source": "assumed"}
+    {
+      "id": "O1",
+      "text": "Duck levels are REMOTE_SINGLE 0.3, LOCAL_TALK 0.15 and CONVERSATION 0.08; hold 1200 ms, conversation window 3000 ms, release 600 ms. DuckingEngine.ts.",
+      "source": "reported"
+    },
+    {
+      "id": "O2",
+      "text": "Per-utterance switching was rejected because of switching noise and clipped word endings. Per-conversation switching moves the switch-back to after the hold, away from word endings. D-01.",
+      "source": "reported"
+    },
+    {
+      "id": "O3",
+      "text": "In a work channel, local utterances often follow remote speech within a few seconds (replies).",
+      "source": "assumed"
+    }
   ],
   "measurable_effect": "Blind-test detection rate of narrowband vs wideband at duck gains; HFP switches per hour; share of own onsets covered by anticipatory switching.",
   "causal_hypotheses": [
-    {"id": "H1", "text": "Narrowband music at gain <= 0.3, through hearing protectors in noise, cannot be told apart from wideband in a blind test.", "status": "open", "falsifier": "Listeners pick the wideband version in more than 75% of trials at gain 0.3."},
-    {"id": "H2", "text": "Narrowband stays audible even when ducked; the penalty is reduced, not hidden.", "status": "open", "falsifier": "The blind test is at chance level."},
-    {"id": "H3", "text": "Most local utterances are replies within 3 s of remote speech, so anticipatory switching covers most onsets on its own.", "status": "open", "falsifier": "Fewer than 50% of local onsets follow remote speech within 3 s."},
-    {"id": "H4", "text": "Most local utterances are unprompted, so anticipation covers few onsets and P-002's bridge is required.", "status": "open", "falsifier": "More than 70% of local onsets are replies."},
-    {"id": "H5", "text": "On real muffs the switch completes in < 400 ms and external music apps keep playing through repeated switches.", "status": "open", "falsifier": "Switches regularly take > 800 ms, or Spotify pauses or stalls."},
-    {"id": "H6", "text": "Repeated switching is unusable: it is slow, audibly glitchy, or makes music apps pause.", "status": "open", "falsifier": "10 minutes of forced switching runs cleanly."}
+    {
+      "id": "H1",
+      "text": "Narrowband music at gain <= 0.3, through hearing protectors in noise, cannot be told apart from wideband in a blind test.",
+      "status": "open",
+      "falsifier": "Listeners pick the wideband version in more than 75% of trials at gain 0.3."
+    },
+    {
+      "id": "H2",
+      "text": "Narrowband stays audible even when ducked; the penalty is reduced, not hidden.",
+      "status": "open",
+      "falsifier": "The blind test is at chance level."
+    },
+    {
+      "id": "H3",
+      "text": "Most local utterances are replies within 3 s of remote speech, so anticipatory switching covers most onsets on its own.",
+      "status": "open",
+      "falsifier": "Fewer than 50% of local onsets follow remote speech within 3 s."
+    },
+    {
+      "id": "H4",
+      "text": "Most local utterances are unprompted, so anticipation covers few onsets and P-002's bridge is required.",
+      "status": "open",
+      "falsifier": "More than 70% of local onsets are replies."
+    },
+    {
+      "id": "H5",
+      "text": "On real muffs the switch completes in < 400 ms and external music apps keep playing through repeated switches.",
+      "status": "open",
+      "falsifier": "Switches regularly take > 800 ms, or Spotify pauses or stalls."
+    },
+    {
+      "id": "H6",
+      "text": "Repeated switching is unusable: it is slow, audibly glitchy, or makes music apps pause.",
+      "status": "open",
+      "falsifier": "10 minutes of forced switching runs cleanly."
+    }
   ],
   "assumptions": [
-    {"id": "A1", "text": "Switching HFP->A2DP after the hold produces no audible artefact in already-ducked music.", "verified": false, "kind": "technical"},
-    {"id": "A2", "text": "Channel talk clusters into conversations rather than being spread evenly.", "verified": false, "kind": "human"},
-    {"id": "A3", "text": "External music apps survive repeated A2DP<->HFP switches without pausing.", "verified": false, "kind": "technical"}
+    {
+      "id": "A1",
+      "text": "Switching HFP->A2DP after the hold produces no audible artefact in already-ducked music.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A2",
+      "text": "Channel talk clusters into conversations rather than being spread evenly.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A3",
+      "text": "External music apps survive repeated A2DP<->HFP switches without pausing.",
+      "verified": false,
+      "kind": "technical"
+    }
   ],
   "constraints": [
-    {"id": "C1", "text": "Unprompted first utterances still need either a bridge (P-002) or an accepted clipped onset.", "type": "hard"}
+    {
+      "id": "C1",
+      "text": "Unprompted first utterances still need either a bridge (P-002) or an accepted clipped onset.",
+      "type": "hard"
+    }
   ],
   "conventional_solutions": [
     "Keep HFP open all day in VOX (D-01)",
     "Per-utterance switching with pre-buffering"
   ],
+  "candidates": [
+    {
+      "text": "Per-utterance switching with pre-buffering",
+      "rung": "add",
+      "effort": 3,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions",
+      "why_not_lower": "Opening HFP per utterance means the onset arrives before the link is up, so something has to buffer it."
+    },
+    {
+      "text": "Switch per conversation: open HFP on remote speech or a detected onset, hold it through the conversation, close it once the music is coming back up",
+      "rung": "reconfigure",
+      "effort": 2,
+      "conventional": false,
+      "good_enough": null,
+      "source": "P-001 collision 2"
+    }
+  ],
   "mechanism_note": "The known version is 'duck music during voice' plus 'switch profile on demand', as two separate features. The difference is that the profile switch is scheduled by the ducking state machine, so codec degradation becomes part of the duck envelope instead of a separate cost.",
   "prior_art": [
-    {"text": "Not checked yet.", "source": "-"}
+    {
+      "text": "Not checked yet.",
+      "source": "-"
+    }
   ],
   "transformations": [],
   "collisions": [],
@@ -44,8 +127,14 @@
       "id": "E1",
       "kind": "measurement",
       "question": "Can listeners tell narrowband from wideband music at gains 1.0 / 0.3 / 0.15 through real muffs in work noise?",
-      "discriminates": ["H1", "H2"],
-      "predictions": {"H1": "Near chance (around 50%) at gain <= 0.3; clearly detectable at 1.0.", "H2": "Detectable (> 75%) at 0.3 as well."},
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": "Near chance (around 50%) at gain <= 0.3; clearly detectable at 1.0.",
+        "H2": "Detectable (> 75%) at 0.3 as well."
+      },
       "cost": "Claude can generate blind ABX files from a music clip you provide (wideband vs 16 kHz mono vs 8 kHz mono at each gain); 30 min per listener",
       "status": "planned",
       "result": null,
@@ -55,8 +144,14 @@
       "id": "E2",
       "kind": "observation",
       "question": "What share of local speech onsets start within 3 s of remote speech in real channel use?",
-      "discriminates": ["H3", "H4"],
-      "predictions": {"H3": "> 70% of local onsets follow remote speech within 3 s.", "H4": "< 50%."},
+      "discriminates": [
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H3": "> 70% of local onsets follow remote speech within 3 s.",
+        "H4": "< 50%."
+      },
       "cost": "~1 h to log LiveKit active-speaker events in the web client, then one real working day (or the T-05 field test)",
       "status": "planned",
       "result": null,
@@ -66,8 +161,14 @@
       "id": "E3",
       "kind": "measurement",
       "question": "Amplification: force A2DP<->HFP every 10 s for 10 minutes on real muffs with Spotify playing. Measure the switch time, the artefacts, and whether Spotify survives.",
-      "discriminates": ["H5", "H6"],
-      "predictions": {"H5": "Switch < 400 ms each time; Spotify keeps playing; ducked artefacts barely audible.", "H6": "Switches > 800 ms, audible glitches, or Spotify pauses."},
+      "discriminates": [
+        "H5",
+        "H6"
+      ],
+      "predictions": {
+        "H5": "Switch < 400 ms each time; Spotify keeps playing; ducked artefacts barely audible.",
+        "H6": "Switches > 800 ms, audible glitches, or Spotify pauses."
+      },
       "cost": "Half a day; extends field test T-05",
       "status": "planned",
       "result": null,
@@ -75,11 +176,28 @@
     }
   ],
   "collapse": null,
-  "scores": {"V": 4, "I": 4, "D": 2, "F": 5, "C": 1},
-  "score_notes": "I 4: E1 can show the penalty is hidden, or not, within an hour. D 2: less radical than P-002, since it reorders existing features. C 1: E1 stimuli can be generated in session. Tied with P-002 on S. Run P-003/E1 first: it is cheapest and the most likely to prove the idea wrong fast.",
+  "scores": {
+    "V": 4,
+    "I": 4,
+    "D": 2,
+    "F": 5,
+    "C": 1,
+    "E": 2
+  },
+  "score_notes": "I 4: E1 can show the penalty is hidden, or not, within an hour. D 2: less radical than P-002, since it reorders existing features. C 1: E1 stimuli can be generated in session. Tied with P-002 on S. Run P-003/E1 first: it is cheapest and the most likely to prove the idea wrong fast. E 2: reorders features that exist (ducking, HFP routing): days in client/src/audio and the native session setup, nothing new to buy or maintain.",
   "offspring": [],
   "history": [
-    {"date": "2026-11-30", "event": "created (collision:switch-cost x when-narrowband-matters)"},
-    {"date": "2026-11-30", "event": "M1 model and M4 experiments planned"}
+    {
+      "date": "2026-11-30",
+      "event": "created (collision:switch-cost x when-narrowband-matters)"
+    },
+    {
+      "date": "2026-11-30",
+      "event": "M1 model and M4 experiments planned"
+    },
+    {
+      "date": "2026-12-03",
+      "event": "rescored under ECLIPSE 0.2.0: E and candidates added (E=2)"
+    }
   ]
 }

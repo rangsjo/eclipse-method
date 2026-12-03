@@ -39,13 +39,19 @@ brainstorm.
    preference), **assumed** (nobody checked). Be strict: most "hard"
    constraints are soft or assumed.
 7. `conventional_solutions`: write down what a competent, conventional
-   assistant would answer right now. This list is the baseline you are
-   trying to beat, and it is banned as the first solution category.
+   assistant would answer right now. This list is what you are trying
+   to beat, and it is banned as the first solution category. Then take
+   the cheapest of them that might be good enough and add it to
+   `candidates` with `conventional: true`, its rung and its effort. That
+   is the **baseline**: every later candidate has to beat it on value
+   for effort.
 8. `statement`: one sentence, the current formulation. It is allowed to
    be wrong. It will change.
 9. Ask the user 2–4 questions aimed at the assumptions that carry the
    most weight, the ones whose falsity would change everything. Update
-   `verified` from their answers.
+   `verified` from their answers. One question should be whether the
+   baseline would be good enough. If the answer is yes, say so and stop:
+   ECLIPSE is the wrong tool for that problem.
 
 ---
 
@@ -69,6 +75,8 @@ Rules:
 - `breaks` must cite real assumption IDs. No breaks means it is a
   reworded solution, so drop it.
 - Produce all six, even when one looks silly. The silly ones feed M3.
+- Elimination and relocation are where the lowest rungs of the
+  simplicity ladder usually come from. Give them real effort.
 
 ---
 
@@ -95,6 +103,10 @@ processes. Write "To get <goal> we need <A>, and to get <goal> we need
 <B>; A and B conflict because <assumption>". Then attack the assumption.
 
 Record each as `{worlds, conflict, construction, question, spawned}`.
+When a construction proposes a change in reality, also add it to
+`candidates` on the problem it addresses (the offspring, if one is
+spawned), with its rung and effort. Look for constructions from the
+bottom of the simplicity ladder up (see below).
 Spawn an offspring problem only when the question is a genuinely
 different problem, not a sub-task of the parent:
 
@@ -127,6 +139,10 @@ For each experiment:
 - Prefer, in order: whatever is runnable this session (calculation,
   simulation, desk research), then whatever takes under a day, then
   everything else.
+- If the baseline might be good enough and checking that is cheap,
+  check it before working on a candidate that costs more. Often an
+  experiment already planned can answer it at no extra cost: add the
+  question to that experiment.
 
 Observation of another system is underrated. Some other field almost
 always already lives in your mutated world. Find it and look at it.
@@ -152,6 +168,11 @@ verified assumptions, then set `collapse`:
 Abandoning is not failure. A garden where nothing is ever abandoned is
 not learning.
 
+Update `candidates` too. A candidate shown insufficient keeps its entry,
+with `good_enough: false` and a `note`. If the baseline turns out good
+enough, the problem is `solved`. Say so plainly: the cheap answer
+winning is a result, not a failure.
+
 ---
 
 ## M6: seeding
@@ -160,7 +181,44 @@ Go through every `anomalies` entry and every refuted hypothesis. For
 each, ask: *why did this happen, and could it be used?* If the answer
 points somewhere new, create an offspring with
 `--origin "seed:P-xxx/Ey"`. The population grows through surprises, not
-through brainstorming.
+through brainstorming. A surprise that points to a one-line fix is a
+candidate on the existing problem, not a seed.
+
+---
+
+## The simplicity ladder
+
+Among the changes that would make a problem go away, prefer the
+cheapest and simplest. Look from the bottom rung up, stop at the first
+one that would plausibly work, and record what you find on the way as
+`candidates`.
+
+| Rung | Ask |
+|---|---|
+| `remove` | What can be deleted (a step, a component, a requirement, the function itself) so that the problem cannot arise? |
+| `reconfigure` | Which setting, threshold, order, timing or placement of what already exists would do it? Which habit? |
+| `reuse` | What already present could do the job: elsewhere in the system, in the users' hands, or in a neighbouring system? |
+| `add` | What is the smallest new part that would do it? |
+| `build` | Only now: what new subsystem, device, service or organisation? |
+
+A candidate:
+
+```json
+{"text": "Carry the phone high and outside the body", "rung": "reconfigure",
+ "effort": 0, "conventional": false, "good_enough": null,
+ "source": "M1 question to the owner"}
+```
+
+- `effort` is 0–5 on the E rubric in `scoring.md`. Rung and effort
+  usually agree, but not always: a reconfiguration across a whole fleet
+  can cost more than a small part.
+- `good_enough`: `null` until an experiment says otherwise, then `true`
+  or `false`. Keep insufficient candidates; they record what was tried.
+- `add` and `build` need `why_not_lower`: one sentence on why removing,
+  reconfiguring or reusing would not do. Writing it is often how a
+  lower rung turns up.
+- A candidate is a hypothesis about reality, not an answer. Rule R1
+  still holds for conventional ones.
 
 ---
 
@@ -170,6 +228,8 @@ Phenomenon: too much water disappears from farmland.
 
 - Conventional (banned first): better irrigation, mulching, drip
   irrigation, water-retaining materials, soil-moisture sensing.
+- Baseline: mulching with the farm's own crop residue (reuse, effort 1).
+  Whatever the process finds has to beat that on value for effort.
 - Mutations: Why must water be stored in the soil? (elimination). Is
   loss a symptom of wrong transport? (inversion). Can the plant's need
   be met without keeping the surrounding soil moist? (decomposition).
@@ -182,3 +242,5 @@ Phenomenon: too much water disappears from farmland.
 
 None of this is a known breakthrough. It is a different research track,
 born from mutating the problem, with no destination fixed in advance.
+It sits on the `build` rung, so its `why_not_lower` has to say why
+mulching and a changed watering schedule would not be enough.

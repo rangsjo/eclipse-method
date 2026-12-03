@@ -8,35 +8,128 @@
   "phenomenon": "After about a minute with no network (or about 4 minutes on a weak, hanging link), LiveKit gives up and Kåpan goes idle with no automatic rejoin. Coverage returns, the channel doesn't, and nobody is told in the ear.",
   "statement": "Being 'on the channel' is tied to one transport session that can die for good, while the crew assumes membership lasts all day. What keeps a phone on the channel, and the crew informed, through any outage?",
   "observations": [
-    {"id": "O1", "text": "Model (P-001/E1): a total fade of >= ~60 s ends in a permanent drop; a weak, hanging link reaches the same cliff at ~2-4 min.", "source": "reported"},
-    {"id": "O2", "text": "On RoomEvent.Disconnected the client sets 'idle'; the connect effect depends only on [channel, snapshot], so it never re-runs. client/src/useChannel.ts:82.", "source": "reported"},
-    {"id": "O3", "text": "A total outage hits the cliff sooner than a weak link, because fast failures use up the 10 retries faster.", "source": "reported"},
-    {"id": "O4", "text": "Spec N-06: automatic reconnection after lost coverage in < 10 s.", "source": "reported"}
+    {
+      "id": "O1",
+      "text": "Model (P-001/E1): a total fade of >= ~60 s ends in a permanent drop; a weak, hanging link reaches the same cliff at ~2-4 min.",
+      "source": "reported"
+    },
+    {
+      "id": "O2",
+      "text": "On RoomEvent.Disconnected the client sets 'idle'; the connect effect depends only on [channel, snapshot], so it never re-runs. client/src/useChannel.ts:82.",
+      "source": "reported"
+    },
+    {
+      "id": "O3",
+      "text": "A total outage hits the cliff sooner than a weak link, because fast failures use up the 10 retries faster.",
+      "source": "reported"
+    },
+    {
+      "id": "O4",
+      "text": "Spec N-06: automatic reconnection after lost coverage in < 10 s.",
+      "source": "reported"
+    }
   ],
   "measurable_effect": "Minutes per day a crew member is off the channel after coverage has returned; whether they notice.",
   "causal_hypotheses": [
-    {"id": "H1", "text": "An unlimited rejoin loop (fresh token, backoff capped at ~7 s) removes the cliff: after any fade, audio returns within a few seconds of coverage returning.", "status": "open", "falsifier": "With the loop in place, a locked phone still fails to rejoin after a 2-5 min dead zone."},
-    {"id": "H2", "text": "Rejoining fails anyway for a reason outside LiveKit: iOS suspends the app once its audio session stops, or the token/API step fails on a weak link. The cliff moves rather than disappears.", "status": "open", "falsifier": "A locked-screen test rejoins reliably on both iOS and Android."},
-    {"id": "H3", "text": "The outage model holds on a real phone: 5-20 s fades recover within a few seconds of the link returning, and a 90 s fade never recovers.", "status": "open", "falsifier": "Real recovery times differ from the model by more than ~5 s, or a 90 s fade recovers."},
-    {"id": "H4", "text": "The real phone differs from the model: short fades take 10+ s because the new IP after a fade forces a full reconnect, and/or long fades end differently for platform reasons.", "status": "open", "falsifier": "Short airplane-mode fades recover within ~2 s."}
+    {
+      "id": "H1",
+      "text": "An unlimited rejoin loop (fresh token, backoff capped at ~7 s) removes the cliff: after any fade, audio returns within a few seconds of coverage returning.",
+      "status": "open",
+      "falsifier": "With the loop in place, a locked phone still fails to rejoin after a 2-5 min dead zone."
+    },
+    {
+      "id": "H2",
+      "text": "Rejoining fails anyway for a reason outside LiveKit: iOS suspends the app once its audio session stops, or the token/API step fails on a weak link. The cliff moves rather than disappears.",
+      "status": "open",
+      "falsifier": "A locked-screen test rejoins reliably on both iOS and Android."
+    },
+    {
+      "id": "H3",
+      "text": "The outage model holds on a real phone: 5-20 s fades recover within a few seconds of the link returning, and a 90 s fade never recovers.",
+      "status": "open",
+      "falsifier": "Real recovery times differ from the model by more than ~5 s, or a 90 s fade recovers."
+    },
+    {
+      "id": "H4",
+      "text": "The real phone differs from the model: short fades take 10+ s because the new IP after a fade forces a full reconnect, and/or long fades end differently for platform reasons.",
+      "status": "open",
+      "falsifier": "Short airplane-mode fades recover within ~2 s."
+    }
   ],
   "assumptions": [
-    {"id": "A1", "text": "The app keeps running in the background after Disconnected. iOS background audio mode only holds while audio is active (from memory).", "verified": false, "kind": "technical"},
-    {"id": "A2", "text": "The Kåpan API (token endpoint) is reachable whenever LiveKit is.", "verified": false, "kind": "technical"},
-    {"id": "A3", "text": "Users notice when they are off the channel.", "verified": false, "kind": "human"},
-    {"id": "A4", "text": "A real dead spot keeps the phone's IP address; airplane mode does not.", "verified": false, "kind": "technical"}
+    {
+      "id": "A1",
+      "text": "The app keeps running in the background after Disconnected. iOS background audio mode only holds while audio is active (from memory).",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A2",
+      "text": "The Kåpan API (token endpoint) is reachable whenever LiveKit is.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A3",
+      "text": "Users notice when they are off the channel.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A4",
+      "text": "A real dead spot keeps the phone's IP address; airplane mode does not.",
+      "verified": false,
+      "kind": "technical"
+    }
   ],
   "constraints": [
-    {"id": "C1", "text": "JWT tokens live at most 6 h (spec S-02), so a long outage may need a fresh token.", "type": "hard"}
+    {
+      "id": "C1",
+      "text": "JWT tokens live at most 6 h (spec S-02), so a long outage may need a fresh token.",
+      "type": "hard"
+    }
   ],
   "conventional_solutions": [
     "Auto-rejoin with unlimited retries (now justified by P-001/E1; allowed back by the banned-first rule)",
     "A 'disconnected' banner on screen",
     "A push notification when the user is dropped"
   ],
+  "candidates": [
+    {
+      "text": "Pass the Room a reconnectPolicy that never gives up, instead of the default that stops after ten tries",
+      "rung": "reconfigure",
+      "effort": 0,
+      "conventional": true,
+      "good_enough": null,
+      "source": "0.2.0 rescoring: why_not_lower for the rejoin loop",
+      "note": "From memory, unverified: the client's full reconnect reuses the join token it holds, and Kåpan issues tokens for 6 h (api/src/app.ts:313). If so, an option covers every fade shorter than that."
+    },
+    {
+      "text": "Auto-rejoin with unlimited retries: a loop that fetches a fresh token and rejoins with capped backoff",
+      "rung": "add",
+      "effort": 1,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions",
+      "why_not_lower": "Needed if the reconnectPolicy option is not enough: a fade longer than the token's 6 h, or an iOS suspension, needs a fresh token."
+    },
+    {
+      "text": "A 'disconnected' banner on screen",
+      "rung": "add",
+      "effort": 1,
+      "conventional": true,
+      "good_enough": false,
+      "source": "conventional_solutions",
+      "why_not_lower": "Nothing on screen shows the drop today.",
+      "note": "Nobody looks at a phone in a pocket; P-003 covers telling the ear."
+    }
+  ],
   "mechanism_note": "The known version is reconnect logic. The difference: channel membership becomes persistent state owned by the app and the server, and the transport session becomes disposable. The open question is less 'how to reconnect' than what keeps the app alive and the crew informed while it can't.",
   "prior_art": [
-    {"text": "Standard practice in VoIP and PTT apps (from memory). Nothing new is claimed here; the finding is that Kåpan lacks it.", "source": "from memory"}
+    {
+      "text": "Standard practice in VoIP and PTT apps (from memory). Nothing new is claimed here; the finding is that Kåpan lacks it.",
+      "source": "from memory"
+    }
   ],
   "transformations": [],
   "collisions": [],
@@ -45,8 +138,14 @@
       "id": "E1",
       "kind": "measurement",
       "question": "Current app, VOX on, screen locked: airplane mode for 5, 20, 45 and 90 s, then off. How long until the other side is heard again (second phone or web client)?",
-      "discriminates": ["H3", "H4"],
-      "predictions": {"H3": "5-45 s fades recover within ~0.3-8 s of airplane mode off; the 90 s fade never recovers.", "H4": "Even 5 s fades take 10+ s (new IP forces a full reconnect), or the 90 s fade recovers."},
+      "discriminates": [
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H3": "5-45 s fades recover within ~0.3-8 s of airplane mode off; the 90 s fade never recovers.",
+        "H4": "Even 5 s fades take 10+ s (new IP forces a full reconnect), or the 90 s fade recovers."
+      },
       "cost": "30 min, two phones or phone + web client. Airplane mode always drops the IP, so it is harsher than walking through a dead spot.",
       "status": "planned",
       "result": null,
@@ -56,20 +155,44 @@
       "id": "E2",
       "kind": "prototype",
       "question": "Add an unlimited rejoin loop (fresh token, capped backoff), then repeat 90 s and 5 min airplane fades with the screen locked on iPhone and Android.",
-      "discriminates": ["H1", "H2"],
-      "predictions": {"H1": "Both platforms rejoin within ~10 s of airplane mode off.", "H2": "At least one platform (likely iOS) does not rejoin until the app is opened."},
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": "Both platforms rejoin within ~10 s of airplane mode off.",
+        "H2": "At least one platform (likely iOS) does not rejoin until the app is opened."
+      },
       "cost": "Half a day in client/src/useChannel.ts + 30 min test",
       "status": "planned",
       "result": null,
-      "anomalies": []
+      "anomalies": [],
+      "note": "0.2.0 rescoring: first try a never-give-up reconnectPolicy (one option); write the rejoin loop only if that fails."
     }
   ],
   "collapse": null,
-  "scores": {"V": 5, "I": 4, "D": 2, "F": 5, "C": 1},
-  "score_notes": "V 5: a worker can be silently off the channel for the rest of the day after one walk through a dead zone. I 4: E1 checks the model and E2 the platform. D 2: a known fix, but a reframing of membership. C 1: airplane mode is a free fade simulator.",
+  "scores": {
+    "V": 5,
+    "I": 4,
+    "D": 2,
+    "F": 5,
+    "C": 1,
+    "E": 0
+  },
+  "score_notes": "V 5: a worker can be silently off the channel for the rest of the day after one walk through a dead zone. I 4: E1 checks the model and E2 the platform. D 2: a known fix, but a reframing of membership. C 1: airplane mode is a free fade simulator. E 0 (0.2.0): writing why_not_lower for the rejoin loop turned up a lower rung. livekit-client's DefaultReconnectPolicy is what stops after the ten delays E1 modelled, and the Room takes a reconnectPolicy option, so a policy that never gives up may be enough. Try that in E2 before writing the loop.",
   "offspring": [],
   "history": [
-    {"date": "2026-12-01", "event": "created (seed:P-001/E1)"},
-    {"date": "2026-12-01", "event": "M1 model; M4: two experiments with predictions"}
+    {
+      "date": "2026-12-01",
+      "event": "created (seed:P-001/E1)"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "M1 model; M4: two experiments with predictions"
+    },
+    {
+      "date": "2026-12-03",
+      "event": "rescored under ECLIPSE 0.2.0: E and candidates added (E=0)"
+    }
   ]
 }

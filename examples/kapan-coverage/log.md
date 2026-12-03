@@ -8,3 +8,4 @@
 - 2026-12-01 P-005 created (seed:P-002/E1): The body is the dead zone
 - 2026-12-01 P-001: status active -> abandoned (misframed: short fades cost only the fade; long fades cost the channel for good (E1))
 - 2026-12-01 P-002: status active -> dormant (smaller: phone-to-phone reach in forest ~20-50 m (E1))
+- 2026-12-03 rescored under ECLIPSE 0.2.0: effort to apply (E) and candidates added to every problem

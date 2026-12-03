@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/rangsjo/eclipse-method/problem.schema.json",
   "title": "ECLIPSE problem object",
-  "description": "One problem formulation in an ECLIPSE garden. See METHOD.md §4-§6. Referential rules (parent links, hypothesis and assumption references) are checked by garden.py validate, not by this schema.",
+  "description": "One problem formulation in an ECLIPSE garden. See METHOD.md §4-§6. `candidates` and `scores.E` are new in 0.2.0 and optional, so gardens from 0.1.0 still conform (garden.py warns when they are missing). Referential rules (parent links, hypothesis and assumption references) are checked by garden.py validate, not by this schema.",
   "type": "object",
   "required": [
     "id", "title", "parent", "origin", "created", "status", "phenomenon", "statement",
@@ -28,6 +28,7 @@
     "assumptions": {"type": "array", "items": {"$ref": "#/$defs/assumption"}},
     "constraints": {"type": "array", "items": {"$ref": "#/$defs/constraint"}},
     "conventional_solutions": {"type": "array", "items": {"type": "string"}},
+    "candidates": {"type": "array", "items": {"$ref": "#/$defs/candidate"}},
     "transformations": {"type": "array", "items": {"$ref": "#/$defs/transformation"}},
     "collisions": {"type": "array", "items": {"$ref": "#/$defs/collision"}},
     "experiments": {"type": "array", "items": {"$ref": "#/$defs/experiment"}},
@@ -130,6 +131,22 @@
       },
       "additionalProperties": false
     },
+    "candidate": {
+      "description": "A change in reality that would make the problem go away if the leading hypothesis holds (METHOD.md §4.8).",
+      "type": "object",
+      "required": ["text", "rung", "effort", "conventional", "good_enough"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "rung": {"enum": ["remove", "reconfigure", "reuse", "add", "build"]},
+        "effort": {"type": "number", "minimum": 0, "maximum": 5},
+        "conventional": {"type": "boolean"},
+        "good_enough": {"type": ["boolean", "null"]},
+        "why_not_lower": {"type": "string"},
+        "source": {"type": "string"},
+        "note": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
     "experiment": {
       "type": "object",
       "required": ["id", "kind", "question", "discriminates", "predictions", "cost", "status", "result", "anomalies"],
@@ -170,7 +187,8 @@
         "I": {"$ref": "#/$defs/score"},
         "D": {"$ref": "#/$defs/score"},
         "F": {"$ref": "#/$defs/score"},
-        "C": {"$ref": "#/$defs/score"}
+        "C": {"$ref": "#/$defs/score"},
+        "E": {"$ref": "#/$defs/score"}
       },
       "additionalProperties": false
     }

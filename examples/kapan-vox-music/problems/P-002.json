@@ -94,6 +94,26 @@
     "Use the phone mic for everything (spec option 3)",
     "A throat or bone-conduction mic accessory"
   ],
+  "candidates": [
+    {
+      "text": "Use the phone mic for everything (spec option 3)",
+      "rung": "reconfigure",
+      "effort": 1,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions",
+      "note": "Unmeasured. If E1's chest-pocket recordings show clean onsets, listen to whether the speech itself is intelligible: then the bridge is not needed."
+    },
+    {
+      "text": "Phone mic as onset trigger and bridge; the muff mic and HFP only while the wearer speaks",
+      "rung": "add",
+      "effort": 4,
+      "conventional": false,
+      "good_enough": null,
+      "source": "P-001 collision 1",
+      "why_not_lower": "Reconfiguring when HFP opens (P-003) keeps the muff mic as the only detector, so an unprompted onset still needs HFP open. The phone mic is the only mic that runs alongside A2DP, and using it for everything is the baseline."
+    }
+  ],
   "mechanism_note": "The known version is 'use the phone mic instead of the headset mic'. The difference is that here the phone mic is only a trigger and a bridge for the first few hundred ms, never the main path: detection and transmission are split across two mics on two audio routes.",
   "prior_art": [
     {
@@ -123,7 +143,8 @@
       "cost": "2 h on site with two phones (one in the chest pocket recording its own mic, one paired to the muff recording ground truth), plus analysis Claude can run on the recordings",
       "status": "planned",
       "result": null,
-      "anomalies": []
+      "anomalies": [],
+      "note": "0.2.0 rescoring: the same recordings also show whether the phone mic could carry the speech itself (the baseline). Listen for that too."
     },
     {
       "id": "E2",
@@ -168,9 +189,10 @@
     "I": 4,
     "D": 3,
     "F": 5,
-    "C": 2
+    "C": 2,
+    "E": 1
   },
-  "score_notes": "I 4: E1 can kill the detection half outright, and E3 the routing half. D 3: people in the field would argue that the phone mic is useless in noise, but here it only has to trigger, not carry speech. C 2: half a day plus a prototype day. E2 nudged risk up on iOS without changing the scores.",
+  "score_notes": "I 4: E1 can kill the detection half outright, and E3 the routing half. D 3: people in the field would argue that the phone mic is useless in noise, but here it only has to trigger, not carry speech. C 2: half a day plus a prototype day. E2 nudged risk up on iOS without changing the scores. E 1: the baseline (phone mic for all speech) costs a setting and is unmeasured; E1's recordings check it for free. The trigger-and-bridge itself would be 4: native capture on two platforms, a detector, a crossfade, and the iOS routing risk from E2.",
   "offspring": [],
   "history": [
     {
@@ -184,6 +206,10 @@
     {
       "date": "2026-11-30",
       "event": "E2 desk research done: iOS built-in mic + A2DP routing is mixed (speaker-fallback reports on iOS 17); Android unchecked. Anomaly flagged for the existing PTT path."
+    },
+    {
+      "date": "2026-12-03",
+      "event": "rescored under ECLIPSE 0.2.0: E and candidates added (E=1)"
     }
   ]
 }

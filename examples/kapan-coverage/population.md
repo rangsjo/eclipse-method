@@ -6,15 +6,26 @@ ECLIPSE on risk K-06 (docs/KRAVSPECIFIKATION.md §11): Kåpan carries voice over
 
 ## Population
 
-Ranked by S = 1·V + 1·I + 1·D + 1·F − 1·C (each 0–5; see `references/scoring.md`).
+Ranked by S = 1·V + 1·I + 1·D + 1·F − 1·C − 1·E (each 0–5; see `references/scoring.md`).
 
-| ID | Problem | Status | V | I | D | F | C | S | Friction | Next step |
-|---|---|---|---|---|---|---|---|---|---|---|
-| P-005 | The body is the dead zone | active | 4 | 4 | 2 | 5 | 0 | 15 | 3 unverified · 0 broken · 1 discr. exp | E1: At 3-5 weak spots on a site, read cellular signal (Android: a free signal app or Settings > About > SIM status; iPhone: field test mode) with the phone in a trouser pocket, an inner chest pocket and high outside (shoulder strap or helmet). 30 s per position. |
-| P-004 | Coverage comes back, the channel doesn't | active | 5 | 4 | 2 | 5 | 1 | 15 | 4 unverified · 0 broken · 2 discr. exp | E1: Current app, VOX on, screen locked: airplane mode for 5, 20, 45 and 90 s, then off. How long until the other side is heard again (second phone or web client)? |
-| P-003 | Make being cut off audible | active | 5 | 3 | 3 | 4 | 3 | 12 | 2 unverified · 0 broken · 1 discr. exp | E1: Web client with simulated drops and a receiver-generated copy tone; two users work with it for a day. Do they notice and react when the tone is missing? |
-| P-002 | The crew as one antenna | dormant | 2 | 1 | 3 | 4 | 2 | 8 | 4 unverified · 0 broken · 1 discr. exp |  |
-| P-001 | No coverage, no channel | abandoned | 5 | 4 | 2 | 4 | 1 | 14 | 6 unverified · 5 broken · 2 discr. exp |  |
+| ID | Problem | Status | V | I | D | F | C | E | S | Friction | Next step |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| P-005 | The body is the dead zone | active | 4 | 4 | 2 | 5 | 0 | 0 | 15 | 3 unverified · 0 broken · 1 discr. exp | E1: At 3-5 weak spots on a site, read cellular signal (Android: a free signal app or Settings > About > SIM status; iPhone: field test mode) with the phone in a trouser pocket, an inner chest pocket and high outside (shoulder strap or helmet). 30 s per position. |
+| P-004 | Coverage comes back, the channel doesn't | active | 5 | 4 | 2 | 5 | 1 | 0 | 15 | 4 unverified · 0 broken · 2 discr. exp | E1: Current app, VOX on, screen locked: airplane mode for 5, 20, 45 and 90 s, then off. How long until the other side is heard again (second phone or web client)? |
+| P-003 | Make being cut off audible | active | 5 | 3 | 3 | 4 | 3 | 1 | 11 | 2 unverified · 0 broken · 1 discr. exp | E1: Web client with simulated drops and a receiver-generated copy tone; two users work with it for a day. Do they notice and react when the tone is missing? |
+| P-002 | The crew as one antenna | dormant | 2 | 1 | 3 | 4 | 2 | 3 | 5 | 4 unverified · 0 broken · 1 discr. exp |  |
+| P-001 | No coverage, no channel | abandoned | 5 | 4 | 2 | 4 | 1 | 1 | 13 | 6 unverified · 5 broken · 2 discr. exp |  |
+
+## Cheapest known way out
+
+Per problem, the cheapest candidate not yet shown insufficient, next to the baseline: the cheapest conventional fix, which every candidate has to beat. Effort is 0–5, as for E; rungs run remove → reconfigure → reuse → add → build.
+
+| ID | Cheapest candidate | Baseline to beat | Cheaper than baseline? |
+|---|---|---|---|
+| P-005 | Carry the phone high and outside the body (shoulder strap, helmet, outer chest pocket); the muff does all the audio (reconfigure, effort 0) | A better phone or another carrier (reconfigure, effort 2) | yes |
+| P-004 | _none yet_ | Pass the Room a reconnectPolicy that never gives up, instead of the default that stops after ten tries (reconfigure, effort 0) | – |
+| P-003 | Play a 'channel lost' sound in the muff when the client knows it is disconnected, from the tone generator that already exists (reuse, effort 1) | A 'reconnecting' banner or vibration (reuse, effort 1) | same effort |
+| P-002 | _none yet_ | Bonded cellular on a vehicle router (add, effort 3) | – |
 
 ## Lineage
 
@@ -45,3 +56,4 @@ P-001 No coverage, no channel [abandoned]
 - 2026-12-01 P-005 created (seed:P-002/E1): The body is the dead zone
 - 2026-12-01 P-001: status active -> abandoned (misframed: short fades cost only the fade; long fades cost the channel for good (E1))
 - 2026-12-01 P-002: status active -> dormant (smaller: phone-to-phone reach in forest ~20-50 m (E1))
+- 2026-12-03 rescored under ECLIPSE 0.2.0: effort to apply (E) and candidates added to every problem

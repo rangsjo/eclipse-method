@@ -64,6 +64,35 @@
     "A 'reconnecting' banner or vibration",
     "Read receipts on screen"
   ],
+  "candidates": [
+    {
+      "text": "A 'reconnecting' banner or vibration",
+      "rung": "reuse",
+      "effort": 1,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions",
+      "note": "The phone rides in a pocket under muffs and gloves, so a banner goes unseen. Whether a vibration is noticed at work is unknown."
+    },
+    {
+      "text": "Play a 'channel lost' sound in the muff when the client knows it is disconnected, from the tone generator that already exists",
+      "rung": "reuse",
+      "effort": 1,
+      "conventional": false,
+      "good_enough": null,
+      "source": "0.2.0 rescoring: why_not_lower for the copy tone",
+      "note": "Tones are generated in memory (client/src/audio/tones.ts); today RoomEvent.Disconnected just sets the state to idle (client/src/useChannel.ts:83). It misses one-way loss, where the phone believes it is connected but nobody receives it."
+    },
+    {
+      "text": "Per-utterance 'copy' tone, played only when another phone acknowledges receipt",
+      "rung": "add",
+      "effort": 3,
+      "conventional": false,
+      "good_enough": null,
+      "source": "P-001 collision 2",
+      "why_not_lower": "A local sound (reuse) only knows what the phone knows. Loss the phone does not detect needs a receiver to confirm."
+    }
+  ],
   "mechanism_note": "The known version is a connection indicator on the screen. The difference is that this is a receiver-generated roger beep: proof of delivery per utterance, in the ear, where attention is.",
   "prior_art": [
     {
@@ -98,9 +127,10 @@
     "I": 3,
     "D": 3,
     "F": 4,
-    "C": 3
+    "C": 3,
+    "E": 1
   },
-  "score_notes": "V raised 4 -> 5 after P-001/E1: people can be silently off the channel for the rest of the day, so audible link state is now a safety issue. C 3: needs a prototype and real users.",
+  "score_notes": "V raised 4 -> 5 after P-001/E1: people can be silently off the channel for the rest of the day, so audible link state is now a safety issue. C 3: needs a prototype and real users. E 1 (0.2.0): writing why_not_lower for the copy tone turned up a cheaper candidate, a local 'channel lost' sound from the tone generator that already exists. Build that first; E1's copy-tone prototype is only needed if one-way loss turns out to happen.",
   "offspring": [],
   "history": [
     {
@@ -114,6 +144,10 @@
     {
       "date": "2026-12-01",
       "event": "rescored V 4 -> 5 after P-001/E1 showed silent permanent exits"
+    },
+    {
+      "date": "2026-12-03",
+      "event": "rescored under ECLIPSE 0.2.0: E and candidates added (E=1)"
     }
   ]
 }

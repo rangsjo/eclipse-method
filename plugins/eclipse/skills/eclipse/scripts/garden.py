@@ -5,7 +5,8 @@ The thinking (mutating, colliding, planning experiments) is done by Claude
 following SKILL.md. This script only does the deterministic parts:
 
   - allocate problem IDs and keep parent/offspring links consistent
-  - rank the population by S(P) = aV + bI + gD + dF - lC
+  - rank the population by S(P) = aV + bI + gD + dF - lC - mE
+  - show each problem's cheapest known candidate next to its baseline
   - enforce the epistemic-friction rules that can be checked mechanically
   - render population.md, the human-readable overview
 
@@ -22,7 +23,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 SCHEMA_DIR = Path(__file__).resolve().parent.parent / "references"
 
 OPERATORS = ["inversion", "elimination", "substitution", "relocation",
@@ -33,8 +34,10 @@ VERDICTS = ["smaller", "moved", "gone", "different", "misframed",
 EXPERIMENT_KINDS = ["calculation", "simulation", "measurement", "prototype",
                     "observation", "organizational", "desk-research"]
 EXPERIMENT_STATUSES = ["planned", "running", "done", "dropped"]
-SCORE_KEYS = ["V", "I", "D", "F", "C"]
-DEFAULT_WEIGHTS = {"V": 1.0, "I": 1.0, "D": 1.0, "F": 1.0, "C": 1.0}
+SCORE_KEYS = ["V", "I", "D", "F", "C", "E"]
+DEFAULT_WEIGHTS = {"V": 1.0, "I": 1.0, "D": 1.0, "F": 1.0, "C": 1.0, "E": 1.0}
+# The simplicity ladder, cheapest rung first (METHOD.md §4.8).
+RUNGS = ["remove", "reconfigure", "reuse", "add", "build"]
 
 
 def today():
@@ -109,6 +112,7 @@ def blank_problem(pid, title, phenomenon, parent=None, origin="intake"):
         "assumptions": [],
         "constraints": [],
         "conventional_solutions": [],
+        "candidates": [],
         "transformations": [],
         "collisions": [],
         "experiments": [],
@@ -123,12 +127,27 @@ def blank_problem(pid, title, phenomenon, parent=None, origin="intake"):
 # ---------------------------------------------------------------- scoring
 
 def score(problem, weights):
-    s = problem.get("scores") or {}
+    s = dict(problem.get("scores") or {})
+    # Gardens from 0.1.0 have no E key at all: count it as 0 (validate warns).
+    # An E that is present but null means "not scored yet", as for the others.
+    s.setdefault("E", 0)
     if any(s.get(k) is None for k in SCORE_KEYS):
         return None
-    return round(weights["V"] * s["V"] + weights["I"] * s["I"]
-                 + weights["D"] * s["D"] + weights["F"] * s["F"]
-                 - weights["C"] * s["C"], 2)
+    w = {**DEFAULT_WEIGHTS, **weights}
+    return round(w["V"] * s["V"] + w["I"] * s["I"] + w["D"] * s["D"]
+                 + w["F"] * s["F"] - w["C"] * s["C"] - w["E"] * s["E"], 2)
+
+
+def cheapest(problem, conventional):
+    """The cheapest candidate not yet shown insufficient (good_enough is not
+    false), among the conventional ones (the baseline) or the others."""
+    pool = [c for c in problem.get("candidates", [])
+            if bool(c.get("conventional")) == conventional
+            and c.get("good_enough") is not False
+            and isinstance(c.get("effort"), (int, float))]
+    rung = {r: i for i, r in enumerate(RUNGS)}
+    return min(pool, key=lambda c: (c["effort"], rung.get(c.get("rung"), 99)),
+               default=None)
 
 
 def friction(problem):
@@ -212,6 +231,27 @@ def validate(garden):
             if sp and sp not in problems:
                 errors.append(f"{where} collision spawned {sp} which does not exist")
 
+        active = p.get("status") == "active"
+        cands = p.get("candidates", [])
+        for c in cands:
+            label = f"candidate '{str(c.get('text', ''))[:50]}'"
+            if c.get("rung") not in RUNGS:
+                errors.append(f"{where} {label} rung '{c.get('rung')}' not in {RUNGS}")
+            eff = c.get("effort")
+            if not isinstance(eff, (int, float)) or not 0 <= eff <= 5:
+                errors.append(f"{where} {label} effort={eff!r} must be 0-5")
+            if c.get("good_enough") not in (True, False, None):
+                errors.append(f"{where} {label} good_enough must be true, false or null")
+            if c.get("rung") in ("add", "build") and not c.get("why_not_lower"):
+                warnings.append(f"{where} {label} is rung '{c['rung']}' but has no why_not_lower: "
+                                "say why removing, reconfiguring or reusing would not do")
+            if active and c.get("conventional") and c.get("good_enough") is True:
+                warnings.append(f"{where} baseline {label} is marked good enough, yet the problem "
+                                "is still active; if it suffices, the problem is solved")
+        if active and not any(c.get("conventional") for c in cands):
+            warnings.append(f"{where} no baseline: record the cheapest conventional fix as a "
+                            "candidate with conventional: true")
+
         for e in p.get("experiments", []):
             eid = e.get("id", "?")
             if e.get("kind") not in EXPERIMENT_KINDS:
@@ -238,13 +278,23 @@ def validate(garden):
         if col and col.get("verdict") not in VERDICTS:
             errors.append(f"{where} collapse verdict '{col.get('verdict')}' not in {VERDICTS}")
 
+        scores = p.get("scores") or {}
         for k in SCORE_KEYS:
-            v = (p.get("scores") or {}).get(k)
+            v = scores.get(k)
             if v is not None and (not isinstance(v, (int, float)) or not 0 <= v <= 5):
                 errors.append(f"{where} score {k}={v!r} must be 0-5")
-        if p.get("status") == "active" and any(
-                (p.get("scores") or {}).get(k) is None for k in SCORE_KEYS):
+        if active and "E" not in scores:
+            warnings.append(f"{where} scores have no E (effort to apply, new in 0.2.0); "
+                            "S counts it as 0 until it is scored")
+        if active and any(scores.get(k) is None for k in SCORE_KEYS
+                          if k in scores or k != "E"):
             warnings.append(f"{where} not fully scored; it cannot be ranked")
+        best = min((c for c in (cheapest(p, True), cheapest(p, False)) if c),
+                   key=lambda c: c["effort"], default=None)
+        if active and best and isinstance(scores.get("E"), (int, float)) \
+                and scores["E"] != best["effort"]:
+            warnings.append(f"{where} E={scores['E']:g}, but the cheapest candidate not shown "
+                            f"insufficient has effort {best['effort']:g}")
     return errors, warnings
 
 
@@ -272,13 +322,25 @@ def lineage_lines(problems):
 
 def ranked(problems, weights):
     # Ties on S go to the cheaper test (lower C): run the cheap discriminating
-    # experiment first.
+    # experiment first. Then to the cheaper way out (lower E).
     order = {s: i for i, s in enumerate(STATUSES)}
-    return sorted(problems, key=lambda p: (
-        order.get(p.get("status"), 99),
-        -(score(p, weights) if score(p, weights) is not None else -1e9),
-        (p.get("scores") or {}).get("C") if (p.get("scores") or {}).get("C") is not None else 99,
-        p["id"]))
+
+    def key(p):
+        s = p.get("scores") or {}
+        S = score(p, weights)
+        return (order.get(p.get("status"), 99),
+                -(S if S is not None else -1e9),
+                s.get("C") if s.get("C") is not None else 99,
+                s.get("E") if s.get("E") is not None else 99,
+                p["id"])
+    return sorted(problems, key=key)
+
+
+def candidate_cell(c):
+    if c is None:
+        return "_none yet_"
+    enough = "; good enough" if c.get("good_enough") is True else ""
+    return f"{c.get('text', '')} ({c.get('rung', '?')}, effort {c['effort']:g}{enough})"
 
 
 def render_report(garden):
@@ -293,9 +355,9 @@ def render_report(garden):
     w = weights
     out += ["## Population", "",
             f"Ranked by S = {w['V']:g}·V + {w['I']:g}·I + {w['D']:g}·D + {w['F']:g}·F − {w['C']:g}·C "
-            "(each 0–5; see `references/scoring.md`).", "",
-            "| ID | Problem | Status | V | I | D | F | C | S | Friction | Next step |",
-            "|---|---|---|---|---|---|---|---|---|---|---|"]
+            f"− {w['E']:g}·E (each 0–5; see `references/scoring.md`).", "",
+            "| ID | Problem | Status | V | I | D | F | C | E | S | Friction | Next step |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for p in ranked(problems, weights):
         s = p.get("scores") or {}
         S = score(p, weights)
@@ -308,6 +370,26 @@ def render_report(garden):
                 ["" if s.get(k) is None else f"{s[k]:g}" for k in SCORE_KEYS] + \
                 ["" if S is None else f"{S:g}", fr_txt, nxt]
         out.append("| " + " | ".join(str(c).replace("|", "\\|") for c in cells) + " |")
+
+    live = [p for p in ranked(problems, weights) if p.get("status") in ("active", "dormant")]
+    out += ["", "## Cheapest known way out", "",
+            "Per problem, the cheapest candidate not yet shown insufficient, next to the "
+            "baseline: the cheapest conventional fix, which every candidate has to beat. "
+            "Effort is 0–5, as for E; rungs run remove → reconfigure → reuse → add → build.", ""]
+    if live:
+        out += ["| ID | Cheapest candidate | Baseline to beat | Cheaper than baseline? |",
+                "|---|---|---|---|"]
+        for p in live:
+            cand, base = cheapest(p, False), cheapest(p, True)
+            if cand and base:
+                d = cand["effort"] - base["effort"]
+                verdict = "yes" if d < 0 else "same effort" if d == 0 else "**no**"
+            else:
+                verdict = "–"
+            cells = [p["id"], candidate_cell(cand), candidate_cell(base), verdict]
+            out.append("| " + " | ".join(str(c).replace("|", "\\|") for c in cells) + " |")
+    else:
+        out.append("_No active or dormant problems._")
 
     out += ["", "## Lineage", "", "```"] + lineage_lines(problems) + ["```", ""]
 

@@ -52,6 +52,10 @@ class GardenTestCase(unittest.TestCase):
         self.assertEqual(code, 0)
         return out.strip()
 
+    def list_ids(self):
+        code, out = run("--garden", self.g, "list")
+        return [line.split()[0] for line in out.strip().splitlines()]
+
     def load(self, pid):
         return json.loads((Path(self.g) / "problems" / f"{pid}.json").read_text(encoding="utf-8"))
 
@@ -60,13 +64,16 @@ class GardenTestCase(unittest.TestCase):
             json.dumps(p, indent=2, ensure_ascii=False), encoding="utf-8")
 
     def fill(self, pid, scores):
-        """Give a problem a minimal, rule-abiding model."""
+        """Give a problem a minimal, rule-abiding model. The baseline's effort
+        matches scores["E"], so validate has nothing to say about E."""
         p = self.load(pid)
         p["causal_hypotheses"] = [
             {"id": "H1", "text": "a", "status": "open", "falsifier": "x"},
             {"id": "H2", "text": "b", "status": "open", "falsifier": "y"}]
         p["assumptions"] = [{"id": "A1", "text": "z", "verified": False, "kind": "technical"}]
         p["conventional_solutions"] = ["the obvious fix"]
+        p["candidates"] = [{"text": "the obvious fix", "rung": "reconfigure",
+                            "effort": scores.get("E", 3), "conventional": True, "good_enough": None}]
         p["transformations"] = [{"operator": "inversion", "world": "w", "breaks": ["A1"], "question": "q?"}]
         p["experiments"] = [{"id": "E1", "kind": "calculation", "question": "q", "discriminates": ["H1", "H2"],
                              "predictions": {"H1": "p1", "H2": "p2"}, "cost": "1 h", "status": "planned",
@@ -100,7 +107,8 @@ class TestLifecycle(GardenTestCase):
     def test_report_sections(self):
         self.new("root")
         report = (Path(self.g) / "population.md").read_text(encoding="utf-8")
-        for section in ("## Population", "## Lineage", "## Reality gate"):
+        for section in ("## Population", "## Cheapest known way out", "## Lineage",
+                        "## Reality gate"):
             self.assertIn(section, report)
 
 
@@ -108,19 +116,45 @@ class TestRanking(GardenTestCase):
     def test_rank_by_score_then_cost(self):
         for name in ("low", "high", "tie-expensive", "tie-cheap"):
             self.new(name)
-        self.fill("P-001", {"V": 1, "I": 1, "D": 1, "F": 1, "C": 1})   # S=3
-        self.fill("P-002", {"V": 5, "I": 5, "D": 5, "F": 5, "C": 0})   # S=20
-        self.fill("P-003", {"V": 4, "I": 4, "D": 3, "F": 4, "C": 3})   # S=12
-        self.fill("P-004", {"V": 4, "I": 4, "D": 2, "F": 3, "C": 1})   # S=12, cheaper
+        self.fill("P-001", {"V": 1, "I": 1, "D": 1, "F": 1, "C": 1, "E": 0})   # S=3
+        self.fill("P-002", {"V": 5, "I": 5, "D": 5, "F": 5, "C": 0, "E": 0})   # S=20
+        self.fill("P-003", {"V": 4, "I": 4, "D": 3, "F": 4, "C": 3, "E": 0})   # S=12
+        self.fill("P-004", {"V": 4, "I": 4, "D": 2, "F": 3, "C": 1, "E": 0})   # S=12, cheaper
+        self.assertEqual(self.list_ids(), ["P-002", "P-004", "P-003", "P-001"])
+
+    def test_effort_to_apply_is_subtracted(self):
+        self.new("needs a new subsystem")
+        self.new("a setting would do")
+        self.fill("P-001", {"V": 5, "I": 4, "D": 4, "F": 4, "C": 1, "E": 5})   # S=11
+        self.fill("P-002", {"V": 4, "I": 4, "D": 2, "F": 4, "C": 1, "E": 0})   # S=13
         code, out = run("--garden", self.g, "list")
-        order = [line.split()[0] for line in out.strip().splitlines()]
-        self.assertEqual(order, ["P-002", "P-004", "P-003", "P-001"])
+        self.assertEqual(self.list_ids(), ["P-002", "P-001"])
+        self.assertIn("S=13", out)
+        self.assertIn("S=11", out)
+
+    def test_tie_on_score_and_cost_goes_to_lower_effort(self):
+        self.new("costly way out")
+        self.new("cheap way out")
+        self.fill("P-001", {"V": 5, "I": 4, "D": 3, "F": 4, "C": 1, "E": 2})   # S=13
+        self.fill("P-002", {"V": 4, "I": 4, "D": 3, "F": 4, "C": 1, "E": 1})   # S=13
+        self.assertEqual(self.list_ids(), ["P-002", "P-001"])
+
+    def test_scores_from_before_0_2_still_rank(self):
+        self.new("old")
+        self.new("new")
+        self.fill("P-001", {"V": 5, "I": 5, "D": 5, "F": 5, "C": 0})            # no E: S=20
+        self.fill("P-002", {"V": 1, "I": 1, "D": 1, "F": 1, "C": 0, "E": 0})    # S=4
+        self.assertEqual(self.list_ids(), ["P-001", "P-002"])
+        code, out = run("--garden", self.g, "validate")
+        self.assertEqual(code, 0)
+        self.assertIn("P-001: scores have no E", out)
+        self.assertNotIn("P-001: not fully scored", out)
 
     def test_weights_from_garden_json(self):
         self.new("a")
         self.new("b")
-        self.fill("P-001", {"V": 5, "I": 0, "D": 0, "F": 0, "C": 0})
-        self.fill("P-002", {"V": 0, "I": 4, "D": 0, "F": 0, "C": 0})
+        self.fill("P-001", {"V": 5, "I": 0, "D": 0, "F": 0, "C": 0, "E": 0})
+        self.fill("P-002", {"V": 0, "I": 4, "D": 0, "F": 0, "C": 0, "E": 0})
         meta_path = Path(self.g) / "garden.json"
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         meta["weights"]["I"] = 2.0
@@ -132,7 +166,7 @@ class TestRanking(GardenTestCase):
 class TestValidation(GardenTestCase):
     def test_clean_problem_passes(self):
         self.new("root")
-        self.fill("P-001", {"V": 3, "I": 3, "D": 3, "F": 3, "C": 1})
+        self.fill("P-001", {"V": 3, "I": 3, "D": 3, "F": 3, "C": 1, "E": 1})
         code, out = run("--garden", self.g, "validate")
         self.assertEqual(code, 0, out)
         self.assertIn("0 error(s), 0 warning(s)", out)
@@ -143,10 +177,11 @@ class TestValidation(GardenTestCase):
         self.assertEqual(code, 0)
         self.assertIn("fewer than 2 competing hypotheses", out)
         self.assertIn("conventional_solutions", out)
+        self.assertIn("no baseline", out)
 
     def test_errors_are_caught(self):
         self.new("root")
-        self.fill("P-001", {"V": 3, "I": 3, "D": 3, "F": 3, "C": 1})
+        self.fill("P-001", {"V": 3, "I": 3, "D": 3, "F": 3, "C": 1, "E": 1})
         p = self.load("P-001")
         p["transformations"][0]["breaks"] = ["A9"]
         p["experiments"][0]["discriminates"] = ["H1", "H7"]
@@ -161,6 +196,44 @@ class TestValidation(GardenTestCase):
         for msg in ("unknown assumption A9", "unknown hypothesis H7", "no prediction for H7",
                     "E2 is done but has no result", "has 'holds' but is not verified", "score V=9"):
             self.assertIn(msg, out)
+
+    def test_candidate_rules(self):
+        self.new("root")
+        self.fill("P-001", {"V": 3, "I": 3, "D": 3, "F": 3, "C": 1, "E": 2})
+        p = self.load("P-001")
+        p["candidates"] = [
+            {"text": "obvious", "rung": "reconfigure", "effort": 1, "conventional": True, "good_enough": True},
+            {"text": "new box", "rung": "add", "effort": 3, "conventional": False, "good_enough": None},
+            {"text": "odd rung", "rung": "buy", "effort": 7, "conventional": False, "good_enough": "maybe"},
+        ]
+        self.save(p)
+        code, out = run("--garden", self.g, "validate")
+        self.assertEqual(code, 1)
+        for msg in ("rung 'buy' not in", "effort=7 must be 0-5", "good_enough must be true, false or null",
+                    "'new box' is rung 'add' but has no why_not_lower",
+                    "is marked good enough, yet the problem is still active",
+                    "E=2, but the cheapest candidate not shown insufficient has effort 1"):
+            self.assertIn(msg, out)
+
+    def test_insufficient_candidates_do_not_count(self):
+        self.new("root")
+        self.fill("P-001", {"V": 3, "I": 3, "D": 3, "F": 3, "C": 1, "E": 3})
+        p = self.load("P-001")
+        p["candidates"] = [
+            {"text": "obvious", "rung": "reconfigure", "effort": 1, "conventional": True, "good_enough": False},
+            {"text": "fallback", "rung": "add", "effort": 3, "conventional": True, "good_enough": None,
+             "why_not_lower": "the setting was tried (E1)"},
+            {"text": "reframe", "rung": "remove", "effort": 0, "conventional": False, "good_enough": False},
+            {"text": "costly", "rung": "build", "effort": 4, "conventional": False, "good_enough": None,
+             "why_not_lower": "nothing to remove or reuse"},
+        ]
+        self.save(p)
+        code, out = run("--garden", self.g, "validate")
+        self.assertEqual(code, 0, out)
+        self.assertIn("0 warning(s)", out)
+        run("--garden", self.g, "report")
+        report = (Path(self.g) / "population.md").read_text(encoding="utf-8")
+        self.assertIn("| P-001 | costly (build, effort 4) | fallback (add, effort 3) | **no** |", report)
 
     def test_abandoned_without_verdict_warns(self):
         self.new("root")
@@ -177,6 +250,16 @@ class TestValidation(GardenTestCase):
         code, out = run("--garden", self.g, "validate", "--schema")
         self.assertEqual(code, 1)
         self.assertIn("schema: observations/0/source", out)
+
+    @unittest.skipUnless(HAVE_JSONSCHEMA, "jsonschema not installed")
+    def test_schema_rejects_bad_candidate(self):
+        self.new("root")
+        p = self.load("P-001")
+        p["candidates"] = [{"text": "x", "rung": "purchase", "effort": 1, "conventional": True}]
+        self.save(p)
+        code, out = run("--garden", self.g, "validate", "--schema")
+        self.assertEqual(code, 1)
+        self.assertIn("schema: candidates/0", out)
 
 
 class TestExamples(unittest.TestCase):

@@ -8,35 +8,134 @@
   "phenomenon": "In VOX/always-on mode the muff mic must be ready at all times, so the Bluetooth link stays in HFP/SCO and all music the user hears through the muffs is mono and narrowband (8-16 kHz sample rate) for the whole working day.",
   "statement": "Decision D-01 treats 'always-ready mic' and 'full-quality music' as mutually exclusive on classic Bluetooth. Is that trade-off structural, or an artefact of bundling detection, capture and transmission in one mic?",
   "observations": [
-    {"id": "O1", "text": "With HFP/SCO open, all audio to the muff is mono at 8 kHz (CVSD) or 16 kHz (mSBC) sample rate. Spec §7.3.", "source": "reported"},
-    {"id": "O2", "text": "A2DP<->HFP switching takes 200-800 ms. Not yet measured on real muffs (field test T-05 pending). D-01.", "source": "reported"},
-    {"id": "O3", "text": "VOX has no natural pause before speech that could hide the switch, unlike PTT where the user waits for the tone. D-01.", "source": "reported"},
-    {"id": "O4", "text": "Per-utterance switching was rejected because of constant switching noise and clipped word endings. D-01.", "source": "reported"},
-    {"id": "O5", "text": "Whenever anyone speaks, music is already ducked to gain 0.3 / 0.15 / 0.08 (about -10 / -16 / -22 dB), with hold 1200 ms and conversation window 3000 ms. client/src/audio/DuckingEngine.ts DEFAULT_CONFIG.", "source": "reported"},
-    {"id": "O6", "text": "The phone's own mic with good noise suppression works 'surprisingly well', except in really loud noise. Spec §7.3 option 3.", "source": "reported"},
-    {"id": "O7", "text": "VOX users listen to music most of the day while the channel is mostly silent.", "source": "assumed"}
+    {
+      "id": "O1",
+      "text": "With HFP/SCO open, all audio to the muff is mono at 8 kHz (CVSD) or 16 kHz (mSBC) sample rate. Spec §7.3.",
+      "source": "reported"
+    },
+    {
+      "id": "O2",
+      "text": "A2DP<->HFP switching takes 200-800 ms. Not yet measured on real muffs (field test T-05 pending). D-01.",
+      "source": "reported"
+    },
+    {
+      "id": "O3",
+      "text": "VOX has no natural pause before speech that could hide the switch, unlike PTT where the user waits for the tone. D-01.",
+      "source": "reported"
+    },
+    {
+      "id": "O4",
+      "text": "Per-utterance switching was rejected because of constant switching noise and clipped word endings. D-01.",
+      "source": "reported"
+    },
+    {
+      "id": "O5",
+      "text": "Whenever anyone speaks, music is already ducked to gain 0.3 / 0.15 / 0.08 (about -10 / -16 / -22 dB), with hold 1200 ms and conversation window 3000 ms. client/src/audio/DuckingEngine.ts DEFAULT_CONFIG.",
+      "source": "reported"
+    },
+    {
+      "id": "O6",
+      "text": "The phone's own mic with good noise suppression works 'surprisingly well', except in really loud noise. Spec §7.3 option 3.",
+      "source": "reported"
+    },
+    {
+      "id": "O7",
+      "text": "VOX users listen to music most of the day while the channel is mostly silent.",
+      "source": "assumed"
+    }
   ],
   "measurable_effect": "Share of the working day in which music is narrowband while it is NOT ducked (gain 1.0), plus clipped speech onsets per hour.",
   "causal_hypotheses": [
-    {"id": "H1", "text": "The narrowband music is a real cost: users notice and dislike it during idle listening, which is most of the day.", "status": "open", "falsifier": "Blind A/B through the muffs in workplace noise: users cannot tell or do not care."},
-    {"id": "H2", "text": "The trade-off is not structural. The mic only has to be guaranteed ready when speech is likely, and those moments can be predicted or detected without the muff mic.", "status": "open", "falsifier": "Speech onsets are neither predictable from channel activity nor detectable from another sensor in real noise."},
-    {"id": "H3", "text": "The trade-off is structural: on classic Bluetooth an always-ready muff mic requires an open SCO link, and only LE Audio removes the problem.", "status": "open", "falsifier": "A working configuration where the wearer's first syllable is captured without SCO being open beforehand."}
+    {
+      "id": "H1",
+      "text": "The narrowband music is a real cost: users notice and dislike it during idle listening, which is most of the day.",
+      "status": "open",
+      "falsifier": "Blind A/B through the muffs in workplace noise: users cannot tell or do not care."
+    },
+    {
+      "id": "H2",
+      "text": "The trade-off is not structural. The mic only has to be guaranteed ready when speech is likely, and those moments can be predicted or detected without the muff mic.",
+      "status": "open",
+      "falsifier": "Speech onsets are neither predictable from channel activity nor detectable from another sensor in real noise."
+    },
+    {
+      "id": "H3",
+      "text": "The trade-off is structural: on classic Bluetooth an always-ready muff mic requires an open SCO link, and only LE Audio removes the problem.",
+      "status": "open",
+      "falsifier": "A working configuration where the wearer's first syllable is captured without SCO being open beforehand."
+    }
   ],
   "assumptions": [
-    {"id": "A1", "text": "The muff mic is the only usable sensor for detecting the wearer's speech onset.", "verified": false, "kind": "technical"},
-    {"id": "A2", "text": "Mic readiness must be continuous: any moment could be a speech onset.", "verified": false, "kind": "human"},
-    {"id": "A3", "text": "Music and voice must share one Bluetooth link to the muff.", "verified": false, "kind": "technical"},
-    {"id": "A4", "text": "Users notice narrowband music through hearing protectors in workplace noise.", "verified": false, "kind": "human"},
-    {"id": "A5", "text": "The switch costs 200-800 ms on the muffs people actually use.", "verified": false, "kind": "technical"},
-    {"id": "A6", "text": "The first syllable must reach listeners immediately; a complete but slightly delayed utterance is not acceptable.", "verified": false, "kind": "goal"},
-    {"id": "A7", "text": "The music comes from the phone.", "verified": false, "kind": "technical"},
-    {"id": "A8", "text": "Narrowband costs the same whenever it happens, ducked or not.", "verified": false, "kind": "human"}
+    {
+      "id": "A1",
+      "text": "The muff mic is the only usable sensor for detecting the wearer's speech onset.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A2",
+      "text": "Mic readiness must be continuous: any moment could be a speech onset.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A3",
+      "text": "Music and voice must share one Bluetooth link to the muff.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A4",
+      "text": "Users notice narrowband music through hearing protectors in workplace noise.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A5",
+      "text": "The switch costs 200-800 ms on the muffs people actually use.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A6",
+      "text": "The first syllable must reach listeners immediately; a complete but slightly delayed utterance is not acceptable.",
+      "verified": false,
+      "kind": "goal"
+    },
+    {
+      "id": "A7",
+      "text": "The music comes from the phone.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A8",
+      "text": "Narrowband costs the same whenever it happens, ducked or not.",
+      "verified": false,
+      "kind": "human"
+    }
   ],
   "constraints": [
-    {"id": "C1", "text": "Classic HFP output is mono and narrowband.", "type": "hard"},
-    {"id": "C2", "text": "A2DP on ordinary headsets carries no mic channel.", "type": "hard"},
-    {"id": "C3", "text": "The muff stays an ordinary Bluetooth headset, with no custom hardware (README product principle).", "type": "soft"},
-    {"id": "C4", "text": "LE Audio will not be in hearing protectors within the product's horizon.", "type": "assumed"}
+    {
+      "id": "C1",
+      "text": "Classic HFP output is mono and narrowband.",
+      "type": "hard"
+    },
+    {
+      "id": "C2",
+      "text": "A2DP on ordinary headsets carries no mic channel.",
+      "type": "hard"
+    },
+    {
+      "id": "C3",
+      "text": "The muff stays an ordinary Bluetooth headset, with no custom hardware (README product principle).",
+      "type": "soft"
+    },
+    {
+      "id": "C4",
+      "text": "LE Audio will not be in hearing protectors within the product's horizon.",
+      "type": "assumed"
+    }
   ],
   "conventional_solutions": [
     "Accept narrowband music in VOX (status quo, D-01)",
@@ -46,29 +145,162 @@
     "Recommend muffs with mSBC wideband speech",
     "A 'music quality' toggle in settings"
   ],
+  "candidates": [
+    {
+      "text": "Use the phone mic with noise suppression for all transmission (spec option 3): HFP never opens, so music stays on A2DP",
+      "rung": "reconfigure",
+      "effort": 1,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions",
+      "note": "The spec says it 'works surprisingly well' with good noise suppression, 'but not at really high noise levels' (reported, never measured). P-002/E1's chest-pocket recordings can answer it at no extra cost."
+    },
+    {
+      "text": "Recommend muffs with mSBC wideband speech",
+      "rung": "reuse",
+      "effort": 2,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions",
+      "note": "Halves the penalty (16 kHz mono instead of 8 kHz) rather than removing it. P-003/E1 includes 16 kHz mono stimuli, so it also says whether that is enough. Free where the muffs already support mSBC, new muffs otherwise."
+    },
+    {
+      "text": "A 'music quality' toggle in settings",
+      "rung": "reconfigure",
+      "effort": 1,
+      "conventional": true,
+      "good_enough": false,
+      "source": "conventional_solutions",
+      "note": "It lets the user pick one side of the trade-off, which is the phenomenon itself, not a way out of it."
+    }
+  ],
   "transformations": [
-    {"operator": "inversion", "world": "Narrowband periods are not a cost but a resource: during speech the music is ducked 10-22 dB anyway, so that is the cheapest time to be in HFP.", "breaks": ["A8"], "question": "Can HFP be open only while the music is ducked anyway?"},
-    {"operator": "elimination", "world": "Music never travels over the phone-to-muff link: it comes from a source inside the muff (built-in FM radio or AUX), and the phone link carries only voice.", "breaks": ["A3", "A7"], "question": "Which hearing protectors already mix an internal music source with a phone link, and how do they duck it?"},
-    {"operator": "substitution", "world": "Speech onset is detected by another sensor that works while A2DP plays: the phone's built-in mic in a chest pocket, or channel context.", "breaks": ["A1"], "question": "Can a phone in a chest pocket detect the wearer's speech onset in workplace noise?"},
-    {"operator": "relocation", "world": "The switch happens when it is free: open HFP as soon as a remote participant starts talking (replies follow), and hold it through the conversation window.", "breaks": ["A2"], "question": "What share of local utterances start within a few seconds of remote speech?"},
-    {"operator": "relocation", "world": "The onset is delayed rather than lost: buffer it and send the utterance 0.2-0.8 s late, complete.", "breaks": ["A6"], "question": "Does a work channel tolerate a one-off ~0.5 s delay on the first utterance of a turn?"},
-    {"operator": "amplification", "world": "Force A2DP<->HFP switching every 10 s for 10 minutes on real muffs with Spotify playing, to expose the actual mechanics.", "breaks": ["A5"], "question": "How long does the switch really take, what does it sound like, and does the music app survive it?"},
-    {"operator": "decomposition", "world": "The mic does three jobs: detect onset, capture onset, transmit the utterance in quality. Only the third needs the muff mic and HFP.", "breaks": ["A1", "A2"], "question": "Can detection and onset capture run on the phone mic alongside A2DP, with the muff mic taking over mid-utterance?"}
+    {
+      "operator": "inversion",
+      "world": "Narrowband periods are not a cost but a resource: during speech the music is ducked 10-22 dB anyway, so that is the cheapest time to be in HFP.",
+      "breaks": [
+        "A8"
+      ],
+      "question": "Can HFP be open only while the music is ducked anyway?"
+    },
+    {
+      "operator": "elimination",
+      "world": "Music never travels over the phone-to-muff link: it comes from a source inside the muff (built-in FM radio or AUX), and the phone link carries only voice.",
+      "breaks": [
+        "A3",
+        "A7"
+      ],
+      "question": "Which hearing protectors already mix an internal music source with a phone link, and how do they duck it?"
+    },
+    {
+      "operator": "substitution",
+      "world": "Speech onset is detected by another sensor that works while A2DP plays: the phone's built-in mic in a chest pocket, or channel context.",
+      "breaks": [
+        "A1"
+      ],
+      "question": "Can a phone in a chest pocket detect the wearer's speech onset in workplace noise?"
+    },
+    {
+      "operator": "relocation",
+      "world": "The switch happens when it is free: open HFP as soon as a remote participant starts talking (replies follow), and hold it through the conversation window.",
+      "breaks": [
+        "A2"
+      ],
+      "question": "What share of local utterances start within a few seconds of remote speech?"
+    },
+    {
+      "operator": "relocation",
+      "world": "The onset is delayed rather than lost: buffer it and send the utterance 0.2-0.8 s late, complete.",
+      "breaks": [
+        "A6"
+      ],
+      "question": "Does a work channel tolerate a one-off ~0.5 s delay on the first utterance of a turn?"
+    },
+    {
+      "operator": "amplification",
+      "world": "Force A2DP<->HFP switching every 10 s for 10 minutes on real muffs with Spotify playing, to expose the actual mechanics.",
+      "breaks": [
+        "A5"
+      ],
+      "question": "How long does the switch really take, what does it sound like, and does the music app survive it?"
+    },
+    {
+      "operator": "decomposition",
+      "world": "The mic does three jobs: detect onset, capture onset, transmit the utterance in quality. Only the third needs the muff mic and HFP.",
+      "breaks": [
+        "A1",
+        "A2"
+      ],
+      "question": "Can detection and onset capture run on the phone mic alongside A2DP, with the muff mic taking over mid-utterance?"
+    }
   ],
   "collisions": [
-    {"worlds": ["The mic must always be ready (VOX)", "Music must be A2DP whenever it is at full volume"], "conflict": "On classic BT the muff mic is only ready with SCO open, and SCO removes A2DP.", "construction": "Separation in function: readiness comes from the phone mic (compatible with A2DP); the muff mic is engaged only after an onset is detected; the onset captured by the phone mic bridges the switch and is crossfaded into the muff mic.", "question": "Can the phone's built-in mic detect and bridge speech onsets well enough in real noise that the muff mic is only needed during speech?", "spawned": "P-002"},
-    {"worlds": ["Switching costs 200-800 ms and clips endings per utterance", "Narrowband only matters when music is at full volume"], "conflict": "Switching often enough to protect music quality seems to cost speech quality.", "construction": "Separation in time: switch per conversation, not per utterance. Open HFP in anticipation (remote speech starts) or on detection, hold it through the conversation window, and close it after the music has started returning to full volume, so the narrowband interval sits inside the duck.", "question": "Is narrowband music perceptible when ducked 10-22 dB under hearing protectors, and how many switches per hour does per-conversation switching cost?", "spawned": "P-003"},
-    {"worlds": ["Music from the phone (Spotify, radio)", "Music from inside the muff"], "conflict": "Kåpan's ducking engine controls only audio it plays or ducks on the phone.", "construction": "None convincing yet: muff-internal radio would move ducking out of Kåpan's control and lose the user's own music. Kept as a world, not spawned.", "question": "Is there a muff that exposes its internal mix to the phone?", "spawned": null}
+    {
+      "worlds": [
+        "The mic must always be ready (VOX)",
+        "Music must be A2DP whenever it is at full volume"
+      ],
+      "conflict": "On classic BT the muff mic is only ready with SCO open, and SCO removes A2DP.",
+      "construction": "Separation in function: readiness comes from the phone mic (compatible with A2DP); the muff mic is engaged only after an onset is detected; the onset captured by the phone mic bridges the switch and is crossfaded into the muff mic.",
+      "question": "Can the phone's built-in mic detect and bridge speech onsets well enough in real noise that the muff mic is only needed during speech?",
+      "spawned": "P-002"
+    },
+    {
+      "worlds": [
+        "Switching costs 200-800 ms and clips endings per utterance",
+        "Narrowband only matters when music is at full volume"
+      ],
+      "conflict": "Switching often enough to protect music quality seems to cost speech quality.",
+      "construction": "Separation in time: switch per conversation, not per utterance. Open HFP in anticipation (remote speech starts) or on detection, hold it through the conversation window, and close it after the music has started returning to full volume, so the narrowband interval sits inside the duck.",
+      "question": "Is narrowband music perceptible when ducked 10-22 dB under hearing protectors, and how many switches per hour does per-conversation switching cost?",
+      "spawned": "P-003"
+    },
+    {
+      "worlds": [
+        "Music from the phone (Spotify, radio)",
+        "Music from inside the muff"
+      ],
+      "conflict": "Kåpan's ducking engine controls only audio it plays or ducks on the phone.",
+      "construction": "None convincing yet: muff-internal radio would move ducking out of Kåpan's control and lose the user's own music. Kept as a world, not spawned.",
+      "question": "Is there a muff that exposes its internal mix to the phone?",
+      "spawned": null
+    }
   ],
   "experiments": [],
   "collapse": null,
-  "scores": {"V": 4, "I": 1, "D": 2, "F": 3, "C": 1},
-  "score_notes": "Root framing. Its experiments live in the offspring, so I <= 1 by rule. V 4: music quality all day for every VOX user.",
-  "offspring": ["P-002", "P-003"],
+  "scores": {
+    "V": 4,
+    "I": 1,
+    "D": 2,
+    "F": 3,
+    "C": 1,
+    "E": 1
+  },
+  "score_notes": "Root framing. Its experiments live in the offspring, so I <= 1 by rule. V 4: music quality all day for every VOX user. E 1: the cheapest way out not yet ruled out is the baseline, all speech on the phone mic (spec option 3), which nobody has measured. The offspring's candidates cost 2 (P-003) and 4 (P-002).",
+  "offspring": [
+    "P-002",
+    "P-003"
+  ],
   "history": [
-    {"date": "2026-11-30", "event": "created (intake)"},
-    {"date": "2026-11-30", "event": "offspring P-002 (collision:always-ready x full-quality)"},
-    {"date": "2026-11-30", "event": "offspring P-003 (collision:switch-cost x when-narrowband-matters)"},
-    {"date": "2026-11-30", "event": "cycle 1: M1 existence model, M2 seven transformations, M3 three collisions"}
+    {
+      "date": "2026-11-30",
+      "event": "created (intake)"
+    },
+    {
+      "date": "2026-11-30",
+      "event": "offspring P-002 (collision:always-ready x full-quality)"
+    },
+    {
+      "date": "2026-11-30",
+      "event": "offspring P-003 (collision:switch-cost x when-narrowband-matters)"
+    },
+    {
+      "date": "2026-11-30",
+      "event": "cycle 1: M1 existence model, M2 seven transformations, M3 three collisions"
+    },
+    {
+      "date": "2026-12-03",
+      "event": "rescored under ECLIPSE 0.2.0: E and candidates added (E=1)"
+    }
   ]
 }

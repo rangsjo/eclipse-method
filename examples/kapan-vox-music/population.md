@@ -6,13 +6,23 @@ ECLIPSE cycle 1 on decision D-01 (docs/BESLUT.md): in VOX mode HFP stays open al
 
 ## Population
 
-Ranked by S = 1·V + 1·I + 1·D + 1·F − 1·C (each 0–5; see `references/scoring.md`).
+Ranked by S = 1·V + 1·I + 1·D + 1·F − 1·C − 1·E (each 0–5; see `references/scoring.md`).
 
-| ID | Problem | Status | V | I | D | F | C | S | Friction | Next step |
-|---|---|---|---|---|---|---|---|---|---|---|
-| P-003 | Hide narrowband under the duck | active | 4 | 4 | 2 | 5 | 1 | 14 | 3 unverified · 0 broken · 3 discr. exp | E1: Can listeners tell narrowband from wideband music at gains 1.0 / 0.3 / 0.15 through real muffs in work noise? |
-| P-002 | Phone mic as speech-onset trigger and bridge | active | 4 | 4 | 3 | 5 | 2 | 14 | 4 unverified · 0 broken · 3 discr. exp | E1: How fast and how cleanly does a chest-pocket phone mic detect the wearer's own speech onsets in real work noise? |
-| P-001 | VOX forces narrowband music all day | active | 4 | 1 | 2 | 3 | 1 | 9 | 8 unverified · 7 broken · 0 discr. exp |  |
+| ID | Problem | Status | V | I | D | F | C | E | S | Friction | Next step |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| P-002 | Phone mic as speech-onset trigger and bridge | active | 4 | 4 | 3 | 5 | 2 | 1 | 13 | 4 unverified · 0 broken · 3 discr. exp | E1: How fast and how cleanly does a chest-pocket phone mic detect the wearer's own speech onsets in real work noise? |
+| P-003 | Hide narrowband under the duck | active | 4 | 4 | 2 | 5 | 1 | 2 | 12 | 3 unverified · 0 broken · 3 discr. exp | E1: Can listeners tell narrowband from wideband music at gains 1.0 / 0.3 / 0.15 through real muffs in work noise? |
+| P-001 | VOX forces narrowband music all day | active | 4 | 1 | 2 | 3 | 1 | 1 | 8 | 8 unverified · 7 broken · 0 discr. exp |  |
+
+## Cheapest known way out
+
+Per problem, the cheapest candidate not yet shown insufficient, next to the baseline: the cheapest conventional fix, which every candidate has to beat. Effort is 0–5, as for E; rungs run remove → reconfigure → reuse → add → build.
+
+| ID | Cheapest candidate | Baseline to beat | Cheaper than baseline? |
+|---|---|---|---|
+| P-002 | Phone mic as onset trigger and bridge; the muff mic and HFP only while the wearer speaks (add, effort 4) | Use the phone mic for everything (spec option 3) (reconfigure, effort 1) | **no** |
+| P-003 | Switch per conversation: open HFP on remote speech or a detected onset, hold it through the conversation, close it once the music is coming back up (reconfigure, effort 2) | Per-utterance switching with pre-buffering (add, effort 3) | yes |
+| P-001 | _none yet_ | Use the phone mic with noise suppression for all transmission (spec option 3): HFP never opens, so music stays on A2DP (reconfigure, effort 1) | – |
 
 ## Lineage
 
@@ -39,3 +49,4 @@ P-001 VOX forces narrowband music all day [active]
 - 2026-11-30 P-002 created (collision:always-ready x full-quality): Phone mic as speech-onset trigger and bridge
 - 2026-11-30 P-003 created (collision:switch-cost x when-narrowband-matters): Hide narrowband under the duck
 - 2026-11-30 P-002: E2 desk research done: iOS built-in mic + A2DP routing is mixed (speaker-fallback reports on iOS 17); Android unchecked. Anomaly flagged for the existing PTT path.
+- 2026-12-03 rescored under ECLIPSE 0.2.0: effort to apply (E) and candidates added to every problem

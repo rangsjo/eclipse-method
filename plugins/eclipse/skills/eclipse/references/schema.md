@@ -34,6 +34,12 @@ with `garden.py validate --schema`.
     {"id": "C1", "text": "...", "type": "assumed"}            // hard | soft | assumed
   ],
   "conventional_solutions": ["what a normal assistant would propose: banned first"],
+  "candidates": [                   // changes in reality that would make the problem go away
+    {"text": "the cheapest conventional fix", "rung": "reconfigure", "effort": 1,
+     "conventional": true, "good_enough": null},                 // the baseline
+    {"text": "...", "rung": "add", "effort": 3, "conventional": false, "good_enough": null,
+     "why_not_lower": "why removing, reconfiguring or reusing would not do", "source": "collision 2"}
+  ],                                // rung: remove | reconfigure | reuse | add | build; good_enough: true | false | null
 
   "transformations": [
     {"operator": "decomposition", "world": "...", "breaks": ["A1"], "question": "...?"}
@@ -55,7 +61,7 @@ with `garden.py validate --schema`.
     }
   ],
   "collapse": null,                 // {"verdict": "misframed", "note": "...", "date": "..."}; verdicts in operators.md
-  "scores": {"V": 4, "I": 4, "D": 3, "F": 5, "C": 1},
+  "scores": {"V": 4, "I": 4, "D": 3, "F": 5, "C": 1, "E": 1},
   "score_notes": "why these numbers",
   "offspring": ["P-004"],
   "history": [{"date": "2026-11-30", "event": "created (collision:...)"}]
@@ -66,6 +72,8 @@ Optional fields you may add when useful:
 
 - `prior_art`: list of `{text, source}`.
 - `mechanism_note`: the one-sentence, mechanism-level difference from the known version.
+- `note` and `source` on a candidate: why its `good_enough` changed,
+  and where it came from (M1, a collision, an experiment).
 - `holds` on an assumption: once `verified` is true, whether it turned
   out true (`true`) or false (`false`). A false assumption is a finding;
   keep it rather than deleting it.

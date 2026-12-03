@@ -1,7 +1,7 @@
 # ECLIPSE method specification
 
 **Existence-driven Computational Problem Elimination**
-Version 0.1.0 · Status: experimental
+Version 0.2.0 · Status: experimental
 
 This document defines the method. `plugins/eclipse/skills/eclipse/` is
 one implementation of it: a Claude skill plus a reference tool,
@@ -21,6 +21,10 @@ initial statement. ECLIPSE inverts this:
 > changed understanding of what needs to be solved at all, plus the next
 > experiment that would change that understanding further.
 
+Among the changes that would make a problem go away, ECLIPSE prefers
+the cheapest and simplest (§4.8). Removing something beats adding
+something, and complexity has to pay for itself in value.
+
 ECLIPSE treats problems as objects that are modelled, mutated, collided,
 tested against reality, collapsed and reproduced. Over time a **garden**
 holds a **population** of problems, ranked by how much they are worth
@@ -36,8 +40,9 @@ ECLIPSE is intended for problems where:
 - cheap experiments are possible, and the horizon is days to weeks.
 
 ECLIPSE is NOT intended for well-specified tasks, lookups, problems
-that can never be tested, or questions that need an answer within the
-hour. An implementation SHOULD say so and help directly instead.
+that can never be tested, questions that need an answer within the
+hour, or problems whose cheapest conventional fix is already good
+enough. An implementation SHOULD say so and help directly instead.
 
 ---
 
@@ -49,6 +54,9 @@ hour. An implementation SHOULD say so and help directly instead.
 | **Problem object** | The unit of the method: a structured, versioned record of one problem formulation (§6, schema in `problem.schema.json`). Identified `P-NNN`. |
 | **Existence model** | The part of a problem object that states what must be true for the problem to exist: observations, hypotheses, assumptions, constraints. |
 | **Conventional solutions** | What a competent, conventional problem-solver would propose immediately. Recorded as a baseline and banned as the first solution category (§8, R1). |
+| **Candidate** | A change in reality that would make the problem go away if the leading hypothesis holds, with its rung and its effort (§4.8). A candidate is a hypothesis, not an answer. |
+| **Baseline** | The cheapest conventional solution, recorded as a candidate. Every other candidate has to beat it on value for effort. |
+| **Simplicity ladder** | The order in which candidates are sought: remove, reconfigure, reuse, add, build (§4.8). |
 | **World** | A coherent alternative set of problem conditions, produced by applying an operator (§4.2) to the existence model. |
 | **Collision** | A pairing of worlds that contradict each other, together with a search for a construction in which both hold (§4.3). |
 | **Experiment** | An intervention designed to discriminate between competing hypotheses (§4.4). |
@@ -100,7 +108,8 @@ agent. Each lists the fields it writes.
 - **Input:** a phenomenon.
 - **Writes:** `phenomenon`, `statement`, `observations`,
   `measurable_effect`, `causal_hypotheses`, `assumptions`,
-  `constraints`, `conventional_solutions`.
+  `constraints`, `conventional_solutions`, and the baseline in
+  `candidates`.
 - **Requirements:**
   - Each observation MUST be tagged `measured`, `reported` or `assumed`.
   - There MUST be at least two competing causal hypotheses, and there
@@ -110,9 +119,14 @@ agent. Each lists the fields it writes.
   - Each assumption starts `verified: false`.
   - Each constraint MUST be typed `hard`, `soft` or `assumed`.
   - `conventional_solutions` MUST be non-empty.
+  - The cheapest conventional solution that might be good enough SHOULD
+    be recorded as a candidate with `conventional: true`, its rung and
+    its effort. This is the **baseline**.
 - **Exit:** the implementation asks the problem owner 2–4 questions
   aimed at the assumptions that carry the most weight, and records the
-  answers (`verified`, `holds`, `note`).
+  answers (`verified`, `holds`, `note`). One question SHOULD ask whether
+  the baseline would be good enough. If the owner says yes, the
+  implementation says so and stops (§1.1).
 
 ### 4.2 M2: Mutation
 
@@ -151,6 +165,10 @@ agent. Each lists the fields it writes.
   origin is `collision:<short label>`, and it MUST receive at least a
   minimal M1 model. A collision without a convincing construction is
   recorded with `spawned: null`.
+- **Candidates:** a construction that proposes a change in reality
+  SHOULD also be recorded as a candidate on the problem it addresses
+  (the offspring, if one is spawned). Constructions are sought from the
+  bottom of the simplicity ladder up (§4.8).
 
 ### 4.4 M4: Reality intervention
 
@@ -168,6 +186,10 @@ agent. Each lists the fields it writes.
   - `cost` MUST be stated honestly.
   - The cheapest experiment with the highest information value SHOULD
     be preferred.
+  - When the baseline might be good enough and checking that is cheap,
+    the check SHOULD come before work on any candidate that costs more
+    than the baseline. An experiment already planned can often answer
+    it at no extra cost.
 - **Experiment lifecycle:** `planned` → `running` → `done` | `dropped`.
   A `done` experiment MUST have a `result`. A `dropped` experiment keeps
   `result: null` and SHOULD carry a `note` saying why.
@@ -193,6 +215,10 @@ agent. Each lists the fields it writes.
 - **Requirement:** a dead framing MUST NOT be patched in place. When
   the definition is wrong, the object is abandoned and a new one is
   created.
+- **Candidates:** a candidate shown insufficient keeps its entry, with
+  `good_enough: false` and a `note`. When the baseline is shown good
+  enough, the problem is `solved`. That is a valid outcome of the
+  method, not a failure.
 
 ### 4.6 M6: Seeding
 
@@ -201,7 +227,7 @@ agent. Each lists the fields it writes.
 - **Operation:** for each anomaly, ask *why did this happen, and can it
   be used?* Create an offspring only when the answer points somewhere
   new. Not every anomaly is a problem. A one-line fix SHOULD be recorded
-  as such and not seeded.
+  as a candidate, not seeded.
 
 ### 4.7 Select
 
@@ -215,11 +241,49 @@ agent. Each lists the fields it writes.
 | **D** | distance from established problem formulations |
 | **F** | falsifiability |
 | **C** | cost to test (subtracted) |
+| **E** | effort to apply: the cost and complexity of the cheapest candidate not yet shown insufficient (subtracted) |
 
-- **Selection function:** `S(P) = α·V + β·I + γ·D + δ·F − λ·C`, with
-  weights stored in the garden (default 1.0 each). Ties go to the lower
-  C. The rubric is in `references/scoring.md`.
+- **Selection function:** `S(P) = α·V + β·I + γ·D + δ·F − λ·C − μ·E`,
+  with weights stored in the garden (default 1.0 each). Ties go to the
+  lower C, then the lower E. The rubric is in `references/scoring.md`.
+- C is what it costs to *learn* whether the problem can go away. E is
+  what it costs to *act* on it. D rewards an unusual framing, not
+  unusual machinery: a reframing that makes a component unnecessary
+  scores high on D and low on E, which is the combination the method
+  looks for.
 - Problems not chosen SHOULD become `dormant`, not deleted.
+
+### 4.8 Candidates and the simplicity ladder
+
+- **Writes:** `candidates[]`, from M1 (the baseline), M3
+  (constructions), and M5 and M6 (fixes that results reveal).
+- **The ladder**, cheapest rung first:
+
+| Rung | Meaning |
+|---|---|
+| `remove` | Drop the step, component, requirement or function that creates the problem. Nothing new to build, buy or maintain. |
+| `reconfigure` | Change a setting, parameter, order, timing or placement of what exists, including how people work. |
+| `reuse` | Let something already present do the job: elsewhere in the system, in the users' hands, or in a neighbouring system. |
+| `add` | A small new part on top of what exists. |
+| `build` | A new subsystem, device, service or organisation. |
+
+- **Effort** is scored 0–5 with the E rubric in `references/scoring.md`.
+  It counts money, working time, new parts to maintain, and how hard the
+  change is to undo. It usually rises with the rung, but need not: a
+  reconfiguration across a whole fleet can cost more than a small part.
+- **Requirements:**
+  - A candidate MUST state its rung, its effort, whether it is
+    conventional, and `good_enough`: `true`, `false` (shown
+    insufficient), or `null` (unknown, the usual state).
+  - Candidates SHOULD be sought from the bottom of the ladder up. A
+    candidate on the `add` or `build` rung MUST say why the lower rungs
+    would not do (`why_not_lower`).
+  - E is the effort of the cheapest candidate, conventional or not, that
+    has not been shown insufficient. With no candidate yet, E is scored
+    3 and `score_notes` says so.
+  - A candidate is not an answer. R1 still applies to conventional
+    candidates, and every candidate remains a hypothesis about reality
+    until an experiment supports it.
 
 ---
 
@@ -280,12 +344,13 @@ the original.
 
 | Rule | Requirement |
 |---|---|
-| **R1 Banned first category** | Nothing in `conventional_solutions` may be presented as the answer. It MAY return later only when an experiment justifies it, and the justification MUST be recorded. |
+| **R1 Banned first category** | Nothing in `conventional_solutions` may be presented as the answer. It MAY return later only when an experiment justifies it, and the justification MUST be recorded. The cheapest of them is still recorded as the baseline (§4.8), so that every other candidate is measured against it. |
 | **R2 Name the broken assumption** | Every mutation, collision and candidate idea MUST cite the assumption IDs it breaks. |
 | **R3 Mechanism, not application** | For any idea, state the "known technique applied to a known domain" version of it and what differs at the level of mechanism (`mechanism_note`). If nothing differs, say so. |
 | **R4 Falsifier** | Every hypothesis and idea MUST state the observation that would refute it. |
 | **R5 Honest novelty** | No claim of novelty. Prior art is checked when possible and recorded as found, not found, or "from memory". |
 | **R6 Terse over eloquent** | Entries are short. |
+| **R7 Simplest sufficient change** | Complexity earns no points. Every candidate names its rung, and one that adds or builds MUST say why removing, reconfiguring or reusing would not do. Between candidates of similar value, the cheaper one wins. |
 
 ---
 
@@ -317,14 +382,18 @@ A garden conforms when:
 - an experiment discriminates an unknown hypothesis, or lacks a prediction for one it discriminates
 - a `done` experiment without a result, or a planned or running experiment with one
 - an assumption with `holds` that is not `verified`
-- a score outside 0–5
+- a score or a candidate effort outside 0–5
+- a candidate with an unknown rung, or a `good_enough` that is not true, false or null
 - duplicate element IDs within a problem
 
 **Warnings** (conforming, but suspect):
 - an active problem with fewer than two hypotheses, or with empty `conventional_solutions`
 - a transformation that breaks no assumption
 - an experiment discriminating fewer than two hypotheses
-- an active problem that is not fully scored
+- an active problem that is not fully scored, or that was scored before 0.2.0 and has no E
+- an active problem without a baseline, or whose baseline is marked good enough
+- an `add` or `build` candidate without `why_not_lower`
+- an active problem whose E differs from the effort of its cheapest candidate not shown insufficient
 - an abandoned or eliminated problem without a collapse verdict
 
 An implementation conforms when it produces conforming gardens and
@@ -344,6 +413,7 @@ The parts are not new, and the method does not claim they are:
 | M4 | Platt's *strong inference* (1964); Bayesian experimental design |
 | M5/M6 | Abductive reasoning; serendipity capture |
 | Population, Select | Evolutionary search; portfolio management |
+| §4.8, E | Occam's razor; TRIZ ideality, the "ideal final result" and the use of available resources |
 
 What ECLIPSE specifies is the combination:
 

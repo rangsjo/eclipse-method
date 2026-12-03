@@ -208,6 +208,27 @@
     "Add packet-loss redundancy (already done: RED + DTX)",
     "A carrier with better coverage, or dual SIM"
   ],
+  "candidates": [
+    {
+      "text": "Better reconnection logic",
+      "rung": "add",
+      "effort": 1,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions",
+      "why_not_lower": "The client's own retries are what give up (E1).",
+      "note": "Carried on as P-004."
+    },
+    {
+      "text": "Publish with LiveKit's speech preset instead of the 48 kbit/s music default",
+      "rung": "reconfigure",
+      "effort": 0,
+      "conventional": false,
+      "good_enough": false,
+      "source": "P-001/E2",
+      "note": "Worth doing, and a one-line fix, so recorded here rather than seeded. A lower bitrate does not bring a dropped session back (E1)."
+    }
+  ],
   "transformations": [
     {
       "operator": "inversion",
@@ -345,9 +366,10 @@
     "I": 4,
     "D": 2,
     "F": 4,
-    "C": 1
+    "C": 1,
+    "E": 1
   },
-  "score_notes": "V 5: the channel works where the work is, which is the product's reason to exist. I 4: E1 can move the problem from radio to software. D 2: transport tuning is a known framing.",
+  "score_notes": "V 5: the channel works where the work is, which is the product's reason to exist. I 4: E1 can move the problem from radio to software. D 2: transport tuning is a known framing. E 1 (0.2.0): the baseline, better reconnection logic, is a small change and moved on to P-004.",
   "offspring": [
     "P-002",
     "P-003",
@@ -389,6 +411,10 @@
     {
       "date": "2026-12-01",
       "event": "status active -> abandoned: misframed: short fades cost only the fade; long fades cost the channel for good (E1)"
+    },
+    {
+      "date": "2026-12-03",
+      "event": "rescored under ECLIPSE 0.2.0: E and candidates added (E=1)"
     }
   ]
 }

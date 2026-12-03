@@ -16,7 +16,8 @@
         "I": {"type": "number", "minimum": 0},
         "D": {"type": "number", "minimum": 0},
         "F": {"type": "number", "minimum": 0},
-        "C": {"type": "number", "minimum": 0}
+        "C": {"type": "number", "minimum": 0},
+        "E": {"type": "number", "minimum": 0}
       },
       "additionalProperties": false
     }

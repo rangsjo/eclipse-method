@@ -86,8 +86,12 @@ at least two competing causal hypotheses, assumptions (each
 `verified: false` until shown otherwise), constraints (hard / soft /
 assumed). Write the `conventional_solutions` list: what a normal
 assistant would propose. **These are banned as the first solution
-category.** Then ask the user 2–4 sharp questions that test the most
-load-bearing assumptions. The user knows reality; you know the operators.
+category.** Add the cheapest of them that might suffice to `candidates`
+with `conventional: true`, its rung and effort: the **baseline** every
+later candidate must beat. Then ask the user 2–4 sharp questions that
+test the most load-bearing assumptions, one of them whether the baseline
+would be good enough (if yes, say so and stop). The user knows reality;
+you know the operators.
 
 **M2: mutation.** Apply all six operators to the *conditions* of the
 problem, not to solutions: inversion, elimination, substitution,
@@ -101,14 +105,19 @@ rest on conflicting assumptions. For each, look for a construction in
 which *both* are true (separate them in time, space, condition, scale or
 function). A collision that yields a genuinely new problem formulation
 spawns an offspring: `new --parent P-xxx --origin "collision:<short>"`,
-then fill its M1 model briefly.
+then fill its M1 model briefly. Record each construction that changes
+reality as a candidate on the problem it addresses, searching the
+**simplicity ladder** from the bottom: remove → reconfigure → reuse →
+add → build. An `add` or `build` candidate needs a `why_not_lower`.
 
 **M4: reality intervention.** For the top 1–2 problems, design
 experiments that **discriminate between competing hypotheses**: each
 experiment lists the hypothesis IDs it separates and a prediction per
 hypothesis. Prefer the cheapest experiment with the largest information
-value. Kinds: calculation, simulation, measurement, prototype,
-observation (of another system), organizational, desk-research.
+value. If the baseline might suffice and is cheap to check, check it
+before anything costlier. Kinds: calculation, simulation, measurement,
+prototype, observation (of another system), organizational,
+desk-research.
 **Write the predictions into the JSON and validate before you run any
 experiment yourself.** A prediction written after the result is not a
 prediction.
@@ -118,18 +127,23 @@ prediction.
 classify the problem with a verdict: smaller, moved, gone, different,
 misframed, opportunity, unchanged. If the definition was wrong,
 **abandon** the object (status `abandoned`, `collapse` filled) and create
-a new one. Do not patch a dead framing.
+a new one. Do not patch a dead framing. Set `good_enough: false` on
+candidates the results rule out; if the baseline suffices, the problem
+is `solved`, and saying so is a result.
 
 **M6: seeding.** Every anomaly or failed experiment that surprised
-someone becomes a candidate offspring: "why did X vary, and can it be
+someone becomes a possible offspring: "why did X vary, and can it be
 used?" Create it with `--origin seed:P-xxx/Ey`. Failures are the main
-source of new problems.
+source of new problems. A surprise that points to a one-line fix is a
+candidate on the existing problem, not a seed.
 
 **Select.** Score active problems 0–5 on V (practical value), I
 (information value of its next experiment), D (distance from established
-formulations), F (falsifiability) and C (cost to test). The script ranks
-them by S = V + I + D + F − C (weights in garden.json). Spend the next
-session on the top one. Mark the rest `dormant` rather than deleting them.
+formulations), F (falsifiability), C (cost to test) and E (effort to
+apply: the cheapest candidate not yet shown insufficient). The script
+ranks them by S = V + I + D + F − C − E (weights in garden.json). Spend
+the next session on the top one. Mark the rest `dormant` rather than
+deleting them.
 
 ## Epistemic friction: the non-negotiables
 
@@ -149,6 +163,11 @@ session on the top one. Mark the rest `dormant` rather than deleting them.
    quick search". Mark prior art you only remember as "from memory".
 6. **Terse over eloquent.** Short entries in the JSON. Elegance earns no
    points; discovering an unverified assumption does.
+7. **Simplest sufficient change.** Complexity earns no points either.
+   Every candidate names its rung; one that adds or builds says why
+   removing, reconfiguring or reusing would not do. Between candidates
+   of similar value, the cheaper wins. An unusual framing is welcome;
+   unusual machinery has to pay for itself.
 
 ## The reality gate
 
@@ -169,9 +188,10 @@ working. It is not a failure to finish.
 1. `SCRIPT --garden D validate`. Fix errors; address or knowingly accept warnings.
 2. `SCRIPT --garden D report`.
 3. Tell the user, briefly: what changed in the problem understanding;
-   the top-ranked problem and why; the experiments waiting at the gate,
-   with what to bring back (numbers, recordings, observations); and
-   which conventional answer was set aside.
+   the top-ranked problem and why; the cheapest candidate so far
+   against the baseline; the experiments waiting at the gate, with what
+   to bring back (numbers, recordings, observations); and which
+   conventional answer was set aside.
 
 ## Without file access
 
