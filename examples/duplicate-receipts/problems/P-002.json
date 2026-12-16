@@ -1,0 +1,142 @@
+{
+  "id": "P-002",
+  "title": "A repeat that says it is a repeat",
+  "parent": "P-001",
+  "origin": "collision:never-lose x never-twice",
+  "created": "2026-12-16",
+  "status": "active",
+  "phenomenon": "A customer who gets a second copy of a receipt cannot tell it from a receipt for a second charge.",
+  "statement": "A copy of a receipt reads like a receipt for a new charge.",
+  "observations": [
+    {
+      "id": "O1",
+      "text": "Support gets about 20 duplicate-receipt tickets a week; most ask whether they were charged twice (P-001/O2).",
+      "source": "reported"
+    },
+    {
+      "id": "O2",
+      "text": "The copies are identical: same subject, same text, same order number (P-001/O8).",
+      "source": "assumed"
+    }
+  ],
+  "measurable_effect": "Duplicate-receipt tickets per 100 repeated receipts.",
+  "causal_hypotheses": [
+    {
+      "id": "H1",
+      "text": "The worry comes from the copy itself: it looks exactly like a new receipt. A copy that says it is a copy would stop most tickets.",
+      "status": "open",
+      "falsifier": "Tickets that cite the card statement, not the email."
+    },
+    {
+      "id": "H2",
+      "text": "The worry comes from the card statement (a pending authorisation next to the charge); the second email only makes people look. Labelling copies would not stop the tickets.",
+      "status": "open",
+      "falsifier": "Tickets that cite only the second email."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "The worker can tell that an attempt is not the first: the queue's delivery count, the job's own attempt number.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A2",
+      "text": "Customers read the subject line or the first line of a receipt.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A3",
+      "text": "Wording a first and only receipt as a possible copy does no harm.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A4",
+      "text": "Repeats come from the same queue message. Two enqueued jobs (P-001/H3) would both look like first attempts.",
+      "verified": false,
+      "kind": "technical"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C1",
+      "text": "Every order gets a receipt the customer can keep.",
+      "type": "hard",
+      "note": "Same as P-001/C1."
+    }
+  ],
+  "conventional_solutions": [
+    "Stop the repeats instead (P-001).",
+    "A support macro: 'You were charged once; the second email is a copy.'",
+    "An FAQ entry about duplicate receipts."
+  ],
+  "candidates": [
+    {
+      "text": "A support macro: 'You were charged once; the second email is a copy'",
+      "rung": "reconfigure",
+      "effort": 0,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions"
+    },
+    {
+      "text": "Attempts after the first add 'If you already got this receipt, this is a copy. You were charged once.' to the subject and first line, from the queue's delivery count and the job's attempt number",
+      "rung": "reuse",
+      "effort": 1,
+      "conventional": false,
+      "good_enough": null,
+      "source": "P-001 collision 1",
+      "note": "Covers repeats from H1, H2 and H4 of P-001. Not H3: two enqueued jobs both look like first attempts."
+    }
+  ],
+  "transformations": [],
+  "collisions": [],
+  "experiments": [
+    {
+      "id": "E1",
+      "kind": "observation",
+      "question": "In the last 40 duplicate tickets, what does the customer point to: the second email, or their card statement?",
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": "Most tickets point to the second email ('I got two receipts').",
+        "H2": "Most tickets point to the statement ('I see two amounts on my card')."
+      },
+      "cost": "1 h reading tickets, no money",
+      "status": "planned",
+      "result": null,
+      "anomalies": []
+    }
+  ],
+  "collapse": null,
+  "scores": {
+    "V": 4,
+    "I": 3,
+    "D": 3,
+    "F": 5,
+    "C": 1,
+    "E": 0
+  },
+  "score_notes": "V 4: removes what the tickets are about, whatever the path of the repeat. I 3: E1 refutes H1 or H2. D 3: accepting repeats and changing what they say is a framing engineers would argue with. F 5, C 1: an hour of reading tickets. E 0: the support macro, the cheapest candidate not shown insufficient.",
+  "offspring": [],
+  "history": [
+    {
+      "date": "2026-12-16",
+      "event": "created (collision:never-lose x never-twice)"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "minimal M1: 2 hypotheses, 4 assumptions, baseline: a support macro"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M6: P-001/E2 and P-003/E1 both point here; no new seed, notes updated"
+    }
+  ],
+  "notes": "P-001/E2 makes this the main track: a sender cannot avoid every repeat, and P-003/E1 shows that bounding a job creates lost replies of its own. Copy wording must stay true when the first attempt was in fact lost."
+}

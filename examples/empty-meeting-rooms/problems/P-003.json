@@ -1,0 +1,139 @@
+{
+  "id": "P-003",
+  "title": "The week has a peak",
+  "parent": "P-001",
+  "origin": "seed:P-001/E1",
+  "created": "2026-12-16",
+  "status": "active",
+  "phenomenon": "With every empty booking released, one search in seven on Tuesday to Thursday would still find no room, against about one in fifteen on Monday and Friday today (P-001/E1).",
+  "statement": "Meetings pile up on three days of the week, and the other two cannot take much of them.",
+  "observations": [
+    {
+      "id": "O1",
+      "text": "Rooms are booked 81% of the hours on Tuesday to Thursday and 58% on Monday and Friday (P-001/O1).",
+      "source": "measured"
+    },
+    {
+      "id": "O2",
+      "text": "No room free: 30.7% at peak today, 14.7% with every empty booking released, 6.9% on Mon/Fri today (P-001/E1, a calculation).",
+      "source": "measured",
+      "note": "Calculated with Erlang B from the export's numbers, not observed."
+    }
+  ],
+  "measurable_effect": "Failed searches for a room on Tuesday to Thursday, against Monday and Friday.",
+  "causal_hypotheses": [
+    {
+      "id": "H1",
+      "text": "Recurring series sit on Tuesday to Thursday by habit; their attendees could meet on another day.",
+      "status": "open",
+      "falsifier": "Most peak series have attendees who are in the office only on Tuesday to Thursday."
+    },
+    {
+      "id": "H2",
+      "text": "Meetings follow presence: most people are in the office on Tuesday to Thursday, so that is when they can meet. The room shortage is an office-days pattern.",
+      "status": "open",
+      "falsifier": "Most attendees of peak series are also in on Monday or Friday."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "A meeting can move to another day without losing its attendees.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A2",
+      "text": "Monday and Friday have room to spare (58% booked).",
+      "verified": true,
+      "kind": "organizational",
+      "holds": false,
+      "note": "P-001/E1: only about a tenth of the peak demand fits; a fifth makes Mon/Fri worse than the peak."
+    },
+    {
+      "id": "A3",
+      "text": "People come in on the days they have meetings, not the other way round.",
+      "verified": false,
+      "kind": "human"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C1",
+      "text": "No building work this year.",
+      "type": "soft",
+      "note": "Same as P-001/C1."
+    },
+    {
+      "id": "C2",
+      "text": "Who works from home on which day is decided by teams, not by facilities.",
+      "type": "assumed"
+    }
+  ],
+  "conventional_solutions": [
+    "Office days per team, spread across the week.",
+    "A cap on room bookings per person on Tuesday to Thursday.",
+    "More rooms."
+  ],
+  "candidates": [
+    {
+      "text": "Office days per team, spread across the week",
+      "rung": "reconfigure",
+      "effort": 2,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions"
+    },
+    {
+      "text": "Move recurring team meetings from Tuesday to Thursday to Monday and Friday, about a tenth of the peak demand at most",
+      "rung": "reconfigure",
+      "effort": 1,
+      "conventional": false,
+      "good_enough": null,
+      "source": "P-001 M2 relocation, P-001/E1",
+      "note": "P-001/E1: a tenth moved takes the peak from 30.7% to 25.8%; a fifth makes Mon/Fri worse than the peak."
+    }
+  ],
+  "transformations": [],
+  "collisions": [],
+  "experiments": [
+    {
+      "id": "E1",
+      "kind": "measurement",
+      "question": "For each recurring series on Tuesday to Thursday: are its attendees in the office on Monday or Friday too (desk bookings or badge data)?",
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": "Most attendees of most peak series are in on Monday or Friday as well.",
+        "H2": "Most peak series have attendees who are in only on Tuesday to Thursday."
+      },
+      "cost": "2 h with the booking export and attendance data, no money",
+      "status": "planned",
+      "result": null,
+      "anomalies": []
+    }
+  ],
+  "collapse": null,
+  "scores": {
+    "V": 3,
+    "I": 4,
+    "D": 3,
+    "F": 5,
+    "C": 1,
+    "E": 1
+  },
+  "score_notes": "V 3: the half of the shortage that releasing bookings leaves. I 4: if H2 holds, the room problem is an office-days problem and belongs to the teams, not to facilities. D 3: 'rooms are not short, the week is' is a framing people would argue with. F 5, C 1: two hours with data that exists. E 1: moving series, a habit change with a ceiling.",
+  "offspring": [],
+  "history": [
+    {
+      "date": "2026-12-16",
+      "event": "created (seed:P-001/E1)"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "minimal M1: 2 hypotheses, 3 assumptions (A2 already false from P-001/E1)"
+    }
+  ]
+}

@@ -1,0 +1,382 @@
+{
+  "id": "P-001",
+  "title": "Rooms are booked but empty",
+  "parent": null,
+  "origin": "intake",
+  "created": "2026-12-16",
+  "status": "active",
+  "phenomenon": "People say they can never find a free meeting room. When facilities walk the floor, about a third of booked rooms are empty.",
+  "statement": "Bookings that are never used hold the rooms that people are looking for.",
+  "observations": [
+    {
+      "id": "O1",
+      "text": "Booking export, last 4 weeks: the 8 rooms are booked 81% of the hours 9-17 on Tuesday to Thursday, and 58% on Monday and Friday.",
+      "source": "measured"
+    },
+    {
+      "id": "O2",
+      "text": "Facilities walked past every room once an hour on three days: about a third (31%) of booked rooms were empty at a quarter past.",
+      "source": "reported"
+    },
+    {
+      "id": "O3",
+      "text": "In rooms that were in use, the median number of people was 3.",
+      "source": "reported"
+    },
+    {
+      "id": "O4",
+      "text": "64% of booked hours come from recurring series.",
+      "source": "measured"
+    },
+    {
+      "id": "O5",
+      "text": "Staff survey: 70% say finding a room is hard. Several say they book rooms for calls because the open plan is noisy.",
+      "source": "reported"
+    },
+    {
+      "id": "O6",
+      "text": "120 people and 8 rooms: two for 12 people, four for 6-8, two for 4.",
+      "source": "reported"
+    },
+    {
+      "id": "O7",
+      "text": "A booked room that is empty at a quarter past is a meeting that is not happening, not one that starts late.",
+      "source": "assumed"
+    }
+  ],
+  "measurable_effect": "Share of searches for a room at peak that find none (nobody measures it today); booked but empty room-hours per week.",
+  "causal_hypotheses": [
+    {
+      "id": "H1",
+      "text": "No-shows: meetings are cancelled or moved and the booking stays.",
+      "status": "open",
+      "falsifier": "Empty bookings are mostly from recurring series.",
+      "note": "E1: releasing empty bookings halves the failed searches (30.7% to 14.7%) but does not make them rare. Waste explains about half."
+    },
+    {
+      "id": "H2",
+      "text": "Zombie series: recurring series outlive the meetings they were made for.",
+      "status": "open",
+      "falsifier": "Empty bookings are mostly one-off bookings."
+    },
+    {
+      "id": "H3",
+      "text": "Hoarding: people book rooms just in case because rooms are hard to get, which makes them harder to get.",
+      "status": "open",
+      "falsifier": "Bookings made more than a week ahead are empty no more often than bookings made the same day."
+    },
+    {
+      "id": "H4",
+      "text": "The rooms are the wrong size: calls and small meetings take big rooms; what is short is small places, not rooms.",
+      "status": "open",
+      "falsifier": "Rooms in use mostly hold four people or more."
+    },
+    {
+      "id": "H5",
+      "text": "Demand at peak is larger than the rooms: even with no empty bookings, rooms would run out on Tuesday to Thursday.",
+      "status": "open",
+      "falsifier": "With every empty booking released, finding no free room at peak becomes rare.",
+      "note": "E1: with no empty bookings one search in seven still fails at peak, against 6.9% on Mon/Fri today. Peak explains the rest. Not refuted."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "The places people need are the rooms that exist.",
+      "verified": false,
+      "kind": "organizational"
+    },
+    {
+      "id": "A2",
+      "text": "A booked room is a used room unless someone checks.",
+      "verified": false,
+      "kind": "organizational"
+    },
+    {
+      "id": "A3",
+      "text": "A meeting needs a room.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A4",
+      "text": "Demand is the same every day of the week.",
+      "verified": false,
+      "kind": "organizational"
+    },
+    {
+      "id": "A5",
+      "text": "Rooms are handed out through the calendar.",
+      "verified": false,
+      "kind": "organizational"
+    },
+    {
+      "id": "A6",
+      "text": "People need the room for the whole hour they booked.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A7",
+      "text": "A call needs a closed room.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A8",
+      "text": "The goal is more free rooms.",
+      "verified": false,
+      "kind": "goal"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C1",
+      "text": "No building work this year.",
+      "type": "soft",
+      "note": "Budget, in this scenario."
+    },
+    {
+      "id": "C2",
+      "text": "Room capacities are set by fire regulations.",
+      "type": "hard"
+    },
+    {
+      "id": "C3",
+      "text": "Bookings stay in the shared calendar.",
+      "type": "assumed"
+    }
+  ],
+  "conventional_solutions": [
+    "Door tablets with check-in; a booking nobody checks in to is released after 10 minutes.",
+    "Occupancy sensors that release empty rooms.",
+    "Recurring series expire after a few weeks unless renewed.",
+    "An all-staff email and posters asking people to release bookings they will not use.",
+    "More meeting rooms."
+  ],
+  "candidates": [
+    {
+      "text": "An all-staff email and posters asking people to release bookings they will not use",
+      "rung": "reconfigure",
+      "effort": 0,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions"
+    },
+    {
+      "text": "Recurring series end after 8 weeks unless the organiser renews them",
+      "rung": "reconfigure",
+      "effort": 1,
+      "conventional": true,
+      "good_enough": null,
+      "source": "collision 3"
+    },
+    {
+      "text": "Move recurring team meetings from Tuesday to Thursday to Monday and Friday",
+      "rung": "reconfigure",
+      "effort": 1,
+      "conventional": false,
+      "good_enough": false,
+      "source": "M2 relocation",
+      "note": "Does not touch empty bookings, so it cannot make this problem go away. E1: a tenth of the peak demand moved helps the peak; a fifth makes Mon/Fri worse. Carried on to P-003."
+    },
+    {
+      "text": "Door tablets with check-in; release bookings nobody checks in to by 10 past",
+      "rung": "add",
+      "effort": 3,
+      "conventional": true,
+      "good_enough": null,
+      "source": "collision 1",
+      "why_not_lower": "Nothing in the rooms today tells the calendar whether anyone came; an email asks people to remember, which they already fail to do."
+    }
+  ],
+  "transformations": [
+    {
+      "operator": "inversion",
+      "world": "Empty booked rooms are a resource: a pool of rooms, every hour, that people would use if they knew.",
+      "breaks": [
+        "A2",
+        "A5"
+      ],
+      "question": "If anyone could see which booked rooms are empty right now, would they walk in?"
+    },
+    {
+      "operator": "elimination",
+      "world": "There are no bookings. Rooms are first come, first served, like the desks.",
+      "breaks": [
+        "A5",
+        "A6"
+      ],
+      "question": "Which meetings really need a room guaranteed at a set time, and how many are they?"
+    },
+    {
+      "operator": "substitution",
+      "world": "Calls and small meetings happen elsewhere: booths, a quiet corner, headsets, a walk.",
+      "breaks": [
+        "A3",
+        "A7",
+        "A1"
+      ],
+      "question": "How many bookings are one person on a call?"
+    },
+    {
+      "operator": "relocation",
+      "world": "Recurring team meetings move off the Tuesday to Thursday peak to Monday and Friday, when rooms are 58% booked.",
+      "breaks": [
+        "A4"
+      ],
+      "question": "Which recurring series could move to Monday or Friday without anyone minding?"
+    },
+    {
+      "operator": "amplification",
+      "world": "For one day, half the rooms are closed. Who still gets a room, and what do the others do?",
+      "breaks": [
+        "A1",
+        "A3"
+      ],
+      "question": "What do people do when they cannot get a room, and is it worse than having one?"
+    },
+    {
+      "operator": "decomposition",
+      "world": "A meeting room does three jobs: a place to meet, a quiet place for calls, a place to work undisturbed. Split them.",
+      "breaks": [
+        "A1",
+        "A7",
+        "A8"
+      ],
+      "question": "What share of room-hours goes to each job?"
+    }
+  ],
+  "collisions": [
+    {
+      "worlds": [
+        "A booking guarantees the room, so people can plan",
+        "A room nobody is in should be free"
+      ],
+      "conflict": "A guarantee has to hold while the room is empty for a while; freeing empty rooms breaks it (A2).",
+      "construction": "Separation in time: the booking holds the room until 10 minutes past the start. After that the room is free to anyone, and the booking is released if nobody has checked in.",
+      "question": "How do people check in without a device at every door?",
+      "spawned": null
+    },
+    {
+      "worlds": [
+        "Rooms are for meetings",
+        "Rooms are where people take calls and work in quiet, because the open plan is noisy (O5)"
+      ],
+      "conflict": "One person on a call in a room for 8 is a room lost for a meeting (A1, A7).",
+      "construction": "Separation in function: calls and quiet work get their own small places, so rooms hold meetings.",
+      "question": "If calls had their own places, how many room bookings would go away?",
+      "spawned": "P-002"
+    },
+    {
+      "worlds": [
+        "A recurring series spares the team from booking every week",
+        "A slot nobody uses has to come back"
+      ],
+      "conflict": "A series made once holds its slot until someone remembers to end it (H2).",
+      "construction": "Separation in time: every series ends after 8 weeks unless its organiser renews it.",
+      "question": "How many series would nobody renew?",
+      "spawned": null
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "kind": "calculation",
+      "question": "On Tuesday to Thursday, with 8 rooms booked 81% of the time and a third of the booked rooms empty: how often does someone looking for a room find none, today and with every empty booking released?",
+      "discriminates": [
+        "H1",
+        "H5"
+      ],
+      "predictions": {
+        "H1": "With the empty bookings released, finding no room becomes rare: under 10% of searches. (H2 and H3 predict the same here: all three are waste.)",
+        "H5": "Even with no empty bookings, finding no room stays common: over 20% of searches."
+      },
+      "cost": "20 min, run in session: Erlang's loss formula on the export's numbers",
+      "status": "done",
+      "result": "Ran experiments/p001_e1_erlang.py (Erlang B, 8 rooms, offered load solved from the booked share). Today: no room free 30.7% of the time on Tue-Thu, 6.9% on Mon/Fri. With every empty booking released (31% of requests): 14.7%; with 40% released: 10.1%. Moving 10% of the Tue-Thu demand to Mon/Fri: 25.8% peak, 14.4% Mon/Fri; moving 20%: 20.6% peak, 22.4% Mon/Fri. Release plus 10% moved: 11.1% peak, 4.5% Mon/Fri. Today's bookings would need 11 rooms (13.5%) to match releasing every empty booking. Neither prediction was met: 14.7% is above H1's 10% and below H5's 20%. Assumptions: random arrivals, a search that finds no room is lost, rooms interchangeable, empty bookings a fixed share of requests.",
+      "anomalies": [
+        "Releasing every empty booking is worth about three more rooms, yet one search in seven at peak would still find none.",
+        "Monday and Friday have less spare room than 58% suggests: moving a fifth of the peak demand there makes them worse than the peak."
+      ]
+    },
+    {
+      "id": "E2",
+      "kind": "measurement",
+      "question": "For one week, walk past every room at 10 and 40 past the hour: count the people, and note for each booking whether it is recurring and how long ago it was made.",
+      "discriminates": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H1": "Empty bookings are mostly one-off bookings made in the last few days.",
+        "H2": "Empty bookings are mostly recurring series older than three months.",
+        "H3": "Empty bookings are mostly one-off bookings made more than a week ahead.",
+        "H4": "Rooms in use mostly hold one or two people."
+      },
+      "cost": "About 3 h of walking a day for a week, no money",
+      "status": "planned",
+      "result": null,
+      "anomalies": []
+    }
+  ],
+  "collapse": {
+    "verdict": "smaller",
+    "date": "2026-12-16",
+    "note": "Empty bookings are about half of the shortage, not all of it (E1). Releasing them is worth about three rooms and leaves one failed search in seven at peak. The other half is the week's peak, seeded as P-003."
+  },
+  "scores": {
+    "V": 4,
+    "I": 3,
+    "D": 1,
+    "F": 5,
+    "C": 2,
+    "E": 0
+  },
+  "score_notes": "V 4: worth about three rooms (E1). I 3: E2 tells which kind of waste, and whether rooms are the wrong size. D 1: the textbook framing. F 5, C 2: a week of walking, no money. E 0: the all-staff email, not yet shown insufficient.",
+  "offspring": [
+    "P-002",
+    "P-003"
+  ],
+  "history": [
+    {
+      "date": "2026-12-16",
+      "event": "created (intake)"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M1: phenomenon, 7 observations, 5 competing hypotheses, 8 assumptions, baseline: an all-staff email. Four questions to the owner stay open: the scenario is invented"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M2: six transformations"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "offspring P-002 (collision:rooms-for-meetings x rooms-for-quiet)"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M3: three collisions; one spawned P-002, two left as candidates (series that expire; check-in tablets)"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M4: two experiments; predictions for E1 recorded before running it"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M5: E1 run in session; neither prediction met (14.7% with every empty booking released); verdict smaller"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "offspring P-003 (seed:P-001/E1)"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "moving series marked insufficient here: it does not touch empty bookings; it lives on in P-003"
+    }
+  ],
+  "notes": "Questions to the problem owner, M1: (1) How many bookings are one person on a call? (2) Are the empty bookings mostly from recurring series? (3) What do people do when they find no room? (4) Would the all-staff email be good enough if it cut empty bookings by a third? The scenario is invented, so nobody can answer them. They stay open, and E2 is the walk that would answer (1) and (2)."
+}

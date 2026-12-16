@@ -1,0 +1,430 @@
+{
+  "id": "P-001",
+  "title": "Customers get the same receipt twice",
+  "parent": null,
+  "origin": "intake",
+  "created": "2026-12-16",
+  "status": "abandoned",
+  "phenomenon": "About 1 in 140 orders gets its receipt email two or three times. Support says customers ask whether they were charged twice.",
+  "statement": "Receipt jobs are repeated somewhere between checkout and the relay, and the repeat is visible to customers as a second charge.",
+  "observations": [
+    {
+      "id": "O1",
+      "text": "Last 30 days: 88,400 orders created; the relay's dashboard counts 89,050 receipt emails accepted. 650 extra, about 0.74%.",
+      "source": "measured"
+    },
+    {
+      "id": "O2",
+      "text": "Support gets about 20 tickets a week that mention a duplicate receipt. Most ask whether they were charged twice.",
+      "source": "reported"
+    },
+    {
+      "id": "O3",
+      "text": "Customers report two or three copies, never more.",
+      "source": "reported"
+    },
+    {
+      "id": "O4",
+      "text": "Checkout saves the order, then puts a send_receipt(order_id) job on a queue. The queue delivers at least once: a job that is taken and not acknowledged within 30 s becomes visible to the other workers again.",
+      "source": "reported"
+    },
+    {
+      "id": "O5",
+      "text": "Four workers. Each job renders the receipt and sends it with Python's smtplib through an external SMTP relay, timeout=10, up to 3 attempts with 2 s between them. The job is acknowledged after a successful send.",
+      "source": "reported"
+    },
+    {
+      "id": "O6",
+      "text": "The relay is 'sometimes slow'. Nobody keeps latency numbers.",
+      "source": "reported"
+    },
+    {
+      "id": "O7",
+      "text": "The team deploys about three times a day. Workers get SIGTERM and 10 s to finish.",
+      "source": "reported"
+    },
+    {
+      "id": "O8",
+      "text": "The copies are identical receipts for the same order. Nobody has compared their Message-IDs, headers or send times.",
+      "source": "assumed"
+    }
+  ],
+  "measurable_effect": "Receipts accepted by the relay per order created: 1.0074 now, 1.000 with no repeats. Second: support tickets about duplicate receipts, about 20 a week.",
+  "causal_hypotheses": [
+    {
+      "id": "H1",
+      "text": "A job outlives the 30 s visibility timeout (slow relay, retries), so the queue hands it to a second worker while the first is still sending.",
+      "status": "supported",
+      "falsifier": "Copies sent less than 30 s apart, or copies with no slow send before them.",
+      "note": "E1: an ordinary slow relay, no outage, keeps one job past 30 s. Possible, not yet shown to happen (E3)."
+    },
+    {
+      "id": "H2",
+      "text": "A worker stops between a successful send and the acknowledgement (deploy, crash), so the queue redelivers a job that already sent.",
+      "status": "open",
+      "falsifier": "Copies spread evenly over the day instead of clustering around worker restarts.",
+      "note": "E1 refuted its prediction that only a dying worker can repeat a job that sent, but not H2 itself. Whether deploys also cause repeats is for E3."
+    },
+    {
+      "id": "H3",
+      "text": "Checkout enqueues the job twice (a retried request or a double submit).",
+      "status": "open",
+      "falsifier": "Both copies come from the same queue message."
+    },
+    {
+      "id": "H4",
+      "text": "Inside one job, the send fails on the worker's side after the relay has already accepted the message, and the job's own retry sends it again.",
+      "status": "supported",
+      "falsifier": "The client never reports a failure for a message the relay has accepted.",
+      "note": "E2: the client raised, the relay kept the message, the retry sent a second copy."
+    },
+    {
+      "id": "H5",
+      "text": "The target is wrong: what hurts is not a second email but that a second email looks like a second charge.",
+      "status": "open",
+      "falsifier": "Most duplicate tickets are about the extra email itself (spam, annoyance), not about money."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "A send that the worker sees as failed delivered nothing.",
+      "verified": true,
+      "kind": "technical",
+      "holds": false,
+      "note": "E2: a send the client reported as failed had been delivered."
+    },
+    {
+      "id": "A2",
+      "text": "The queue repeats a job only if the job outlives its visibility timeout or the worker dies.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A3",
+      "text": "Repeats can be prevented on the sending side: exactly once is reachable with enough care.",
+      "verified": true,
+      "kind": "technical",
+      "holds": false,
+      "note": "E2: the sender cannot tell a lost reply from a lost message; every sender design tried made the copy. Only a receiver that recognises a repeat can drop it."
+    },
+    {
+      "id": "A4",
+      "text": "The goal is exactly one receipt email per order.",
+      "verified": false,
+      "kind": "goal"
+    },
+    {
+      "id": "A5",
+      "text": "Customers read a second receipt as a second charge.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A6",
+      "text": "The shop's own worker has to send the receipt.",
+      "verified": false,
+      "kind": "organizational"
+    },
+    {
+      "id": "A7",
+      "text": "The receipt has to go out right after payment.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A8",
+      "text": "A job attempt starts from scratch: nothing tells it that an earlier attempt may already have sent.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A9",
+      "text": "timeout=10 keeps one send attempt under about 10 s, so three attempts fit roughly within the 30 s visibility timeout.",
+      "verified": true,
+      "kind": "technical",
+      "holds": false,
+      "note": "E1: 42 s for one send without an error; 124 s for three failed attempts."
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C1",
+      "text": "Every order gets a receipt the customer can keep.",
+      "type": "hard",
+      "note": "The shop's legal requirement in this scenario."
+    },
+    {
+      "id": "C2",
+      "text": "No change to the checkout flow this quarter.",
+      "type": "soft"
+    },
+    {
+      "id": "C3",
+      "text": "Receipts go out within a minute of payment.",
+      "type": "assumed",
+      "note": "Nobody has asked whether a minute matters."
+    }
+  ],
+  "conventional_solutions": [
+    "Raise the queue's visibility timeout above the longest job, for example to 5 minutes.",
+    "Record 'receipt sent' per order in the database and check it before sending.",
+    "A deduplication table with a unique key on the order id.",
+    "Move to a queue that promises exactly-once delivery.",
+    "Send through an email API that takes an idempotency key."
+  ],
+  "candidates": [
+    {
+      "text": "Raise the queue's visibility timeout from 30 s to 5 min",
+      "rung": "reconfigure",
+      "effort": 0,
+      "conventional": true,
+      "good_enough": false,
+      "source": "conventional_solutions",
+      "note": "Stops the H1 path for the worker's settings (worst case seen 124 s, under 5 min), but not H2 or H4 (E1, E2). Carried on to P-003."
+    },
+    {
+      "text": "Remove the in-job retry loop: one send per delivery, and the queue's redelivery is the retry",
+      "rung": "remove",
+      "effort": 1,
+      "conventional": false,
+      "good_enough": false,
+      "source": "collision 3",
+      "note": "E2: moves the retry to the queue; the second copy still comes."
+    },
+    {
+      "text": "Mark the order row 'sent' after a send and skip the send when the mark is there",
+      "rung": "add",
+      "effort": 1,
+      "conventional": true,
+      "good_enough": false,
+      "source": "conventional_solutions, collision 2",
+      "why_not_lower": "Nothing that exists today records that a send happened; the queue's delivery count says a job was tried, not that it sent.",
+      "note": "E2: never sees a send that the client reported as failed. Still narrows H1 and H2 repeats."
+    },
+    {
+      "text": "Send through an email API that takes an idempotency key, so the provider drops a repeat",
+      "rung": "add",
+      "effort": 3,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions, E2",
+      "why_not_lower": "E2: no change on the sending side can tell a lost reply from a lost message; only the receiver can drop a repeat.",
+      "note": "Moves the problem to the provider. Whether its idempotency window covers retries minutes apart is unverified."
+    }
+  ],
+  "transformations": [
+    {
+      "operator": "inversion",
+      "world": "Repeats are the system working: at-least-once delivery is how the shop makes sure no customer goes without a receipt (C1). A copy is the price of never losing one.",
+      "breaks": [
+        "A3",
+        "A4"
+      ],
+      "question": "Which is worse for the shop, a receipt sent twice or a receipt never sent? Who decided?"
+    },
+    {
+      "operator": "elimination",
+      "world": "The shop sends no receipt email. The payment provider's own charge receipt and the order page are the receipt.",
+      "breaks": [
+        "A6",
+        "A4"
+      ],
+      "question": "Does the payment provider already email every customer for every charge? If so, customers already get two emails per order."
+    },
+    {
+      "operator": "substitution",
+      "world": "A receipt email is a pointer to one order record, not a document. Any number of copies point to the same single order.",
+      "breaks": [
+        "A5",
+        "A4"
+      ],
+      "question": "Would a customer who gets two links to the same order page still think they were charged twice?"
+    },
+    {
+      "operator": "relocation",
+      "world": "Receipts go out once an hour, grouped by order, from one scheduled job instead of one job per order right after payment.",
+      "breaks": [
+        "A7",
+        "A8"
+      ],
+      "question": "What does a receipt one minute after payment do for a customer that one an hour later does not?"
+    },
+    {
+      "operator": "amplification",
+      "world": "In a test setup, set the visibility timeout to 1 s and make the relay answer slowly. Copies per order explode.",
+      "breaks": [
+        "A2",
+        "A9"
+      ],
+      "question": "Which knob makes the copies explode, and does the count ever pass three?"
+    },
+    {
+      "operator": "decomposition",
+      "world": "Sending and remembering that we sent are two jobs. The worker does both and loses the second whenever it dies or gives up.",
+      "breaks": [
+        "A8",
+        "A1",
+        "A2"
+      ],
+      "question": "Where could 'already sent' live so that it survives the worker: in the order row, on the queue message, at the relay?"
+    }
+  ],
+  "collisions": [
+    {
+      "worlds": [
+        "Every order gets a receipt, never lose one (C1)",
+        "No receipt ever arrives twice (A4)"
+      ],
+      "conflict": "A sender that never gives up on a message must sometimes repeat it, whenever it cannot tell whether the last try arrived (A1, A3).",
+      "construction": "Separation on condition: allow repeats, but make every repeat recognisable. An attempt that is not the first says so in the subject and first line: 'If you already got this receipt, this is a copy. You were charged once.'",
+      "question": "If every repeat says it is a repeat, is a repeat still a problem?",
+      "spawned": "P-002"
+    },
+    {
+      "worlds": [
+        "The worker that sends has to remember that it sent (A8)",
+        "The worker can die or give up between sending and remembering"
+      ],
+      "conflict": "The fact 'sent' comes into being at the relay but is written down by the worker, which may be gone by then.",
+      "construction": "Separation in space: mark the order row 'sent' after a send, and skip the send when the mark is there. A later attempt then knows about every send that was recorded, but not about one that happened just before the worker died.",
+      "question": "How many repeats fall in the gap between the send and the mark?",
+      "spawned": null
+    },
+    {
+      "worlds": [
+        "Retry quickly inside the job (3 attempts, 2 s apart)",
+        "Let the queue retry (a job stays on the queue until it is acknowledged)"
+      ],
+      "conflict": "Two retry loops are stacked. The job's own loop can run past the visibility timeout, and then the queue's retry starts while the job's own retry is still running (A2, A9).",
+      "construction": "Separation in function: keep one retry loop. Remove the in-job attempts and let the queue's redelivery be the retry.",
+      "question": "With one send per delivery, can the number of copies ever exceed the queue's delivery count?",
+      "spawned": null
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E1",
+      "kind": "simulation",
+      "question": "With the worker's settings (smtplib timeout=10, 3 attempts, 2 s apart), how long can one job run before it succeeds or gives up? Does a relay that is slow but never fails push it past the 30 s visibility timeout?",
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": "A relay that is slow but working can keep one job running past 30 s, so a second worker can pick the job up on an ordinary slow day.",
+        "H2": "Short of a relay outage a job stays under about 30 s. For a job that already sent to run again, a worker has to die."
+      },
+      "cost": "15 min, run in session: a local stand-in for the relay and the real smtplib client, times scaled down 20x",
+      "status": "done",
+      "result": "Ran experiments/p001_e1_job_length.py (real smtplib, local stand-in relay, times scaled 1:20). Healthy relay: 1 attempt, about 0 s. Relay answering every reply after 6 s real, under the 10 s timeout: 1 attempt, no error, 1 copy, 42 s real (7 replies), past the 30 s visibility timeout. Same relay with the reply to the end of the message after the timeout: 3 attempts, all SMTPServerDisconnected, 124 s real, and the relay accepted 3 copies. The timeout limits each read (smtplib.py:320 sets it on the socket; getreply reads line by line, smtplib.py:404-410), not the whole send. Assumptions: delay before each reply, no TLS or AUTH, scaling holds.",
+      "anomalies": [
+        "A send whose every reply came in under the 10 s timeout took 42 s: timeout=10 bounds each read, not the send.",
+        "In the worst case the job logged three failures while the relay accepted three copies. The worker's 'failed' was a customer with three receipts.",
+        "A job whose every attempt fails is not acknowledged, so the queue delivers it again and copies would pass three. Customers report never more than three (O3)."
+      ]
+    },
+    {
+      "id": "E2",
+      "kind": "simulation",
+      "question": "Can smtplib report a send as failed when the relay has already accepted the message? What does the job's retry do then?",
+      "discriminates": [
+        "H4",
+        "H2"
+      ],
+      "predictions": {
+        "H4": "Yes. When the relay's reply to the end of the message comes late, the client raises, the relay keeps the message, and the retry sends a second copy inside the same job.",
+        "H2": "No. A send the client reports as failed delivered nothing, so a job that sent is repeated only when its worker dies before the acknowledgement."
+      },
+      "cost": "15 min, run in session, same stand-in",
+      "status": "done",
+      "result": "Ran experiments/p001_e2_lost_reply.py (real smtplib, stand-in relay that stores the message and answers the end of the first one after the timeout). Current worker: attempt 1 raised SMTPServerDisconnected ('Connection unexpectedly closed: timed out'), attempt 2 ok, 2 copies. One attempt per delivery: delivery 1 failed the same way, delivery 2 ok, 2 copies. Current worker with a 'sent' mark: 2 copies; the mark is never written because the client reported the first send as failed. Assumptions: the relay stores before it replies; only one late reply; the mark is written right after a send the client reports as ok.",
+      "anomalies": [
+        "Both candidates on P-001 make the same second copy: removing the in-job retries moves the retry to the queue, and the 'sent' mark never sees a send the client thinks failed."
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "measurement",
+      "question": "For 50 duplicated orders: how far apart are the copies, which worker and queue message sent each, and how close is each to a deploy?",
+      "discriminates": [
+        "H1",
+        "H2",
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H1": "Same queue message, two different workers, copies 30 s or more apart, a slow send before the first copy.",
+        "H2": "Same queue message, the first copy within 10 s before a worker restart and the second 30 s or more after it.",
+        "H3": "Two different queue messages for the same order, copies seconds apart.",
+        "H4": "Same worker and same delivery of the queue message, copies about one attempt plus 2 s apart, with a client error logged between them."
+      },
+      "cost": "1-2 h with the relay's log export and the worker logs, no money",
+      "status": "dropped",
+      "result": null,
+      "anomalies": [],
+      "note": "P-001 is abandoned. The same log query is P-003/E3, where its answer decides whether P-003 is worth acting on."
+    }
+  ],
+  "collapse": {
+    "verdict": "misframed",
+    "date": "2026-12-16",
+    "note": "Repeats are not a defect in one place to find and remove. E1 and E2 show two working paths, and one of them, a lost reply, cannot be closed by the sender: every sender design tried made the same second copy. Exactly once needs a receiver that drops repeats (the API candidate). Otherwise the reachable targets are fewer avoidable repeats (P-003) and repeats that say what they are (P-002)."
+  },
+  "scores": {
+    "V": 4,
+    "I": 3,
+    "D": 1,
+    "F": 5,
+    "C": 1,
+    "E": 3
+  },
+  "score_notes": "V 4: worried customers and support load. I 3: E3 says which path the real repeats take. D 1: the textbook framing. F 5, C 1: a log query. E 3: after E1 and E2 the cheapest candidate not shown insufficient is the idempotency-key API.",
+  "offspring": [
+    "P-002",
+    "P-003"
+  ],
+  "history": [
+    {
+      "date": "2026-12-16",
+      "event": "created (intake)"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M1: phenomenon, 8 observations, 5 competing hypotheses, 9 assumptions, baseline: visibility timeout 30 s -> 5 min. Four questions to the owner stay open: the scenario is invented"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M2: six transformations"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "offspring P-002 (collision:never-lose x never-twice)"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M3: three collisions; one spawned P-002, two left as candidates (remove the in-job retries; mark the order 'sent')"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M4: three experiments; predictions for E1 and E2 recorded before running them"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M5: E1 and E2 run in session; H1 and H4 supported, A1, A3 and A9 false; all three cheap candidates insufficient on their own; verdict misframed"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "status active -> abandoned: misframed: a lost reply cannot be closed by the sender (E2); repeats come from several paths"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "offspring P-003 (seed:P-001/E1)"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "scored"
+    }
+  ],
+  "notes": "Questions to the problem owner, M1: (1) Do the copies of one receipt come from the same queue message or from two? (2) How far apart in time are the copies? (3) Are the tickets about the email or about fear of a double charge? (4) Would raising the visibility timeout be good enough if it halved the repeats? The scenario is invented, so nobody can answer them. They stay open, the assumptions they target stay unverified, and E3 is the log query that would answer (1) and (2). M6: E1's first anomaly seeds P-003. Its second is not seeded, as it points to a small change: log 'unknown' instead of 'failed' when the error comes after the end of the message, so nobody resends by hand a receipt the customer already has. Its third is a question for the owner: does the queue stop after some number of deliveries? Otherwise O3 does not fit E1."
+}

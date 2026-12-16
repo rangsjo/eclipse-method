@@ -1,0 +1,13 @@
+{
+  "title": "Invented example: the same receipt, twice",
+  "description": "A made-up scenario for showing the method on a software problem. A small web shop's Python worker emails order receipts, and some customers get two or three copies. No real shop, system or person is behind it. Numbers marked measured or reported belong to the invented brief. Results are recorded only for experiments that actually ran (scripts in experiments/).",
+  "created": "2026-12-16",
+  "weights": {
+    "V": 1.0,
+    "I": 1.0,
+    "D": 1.0,
+    "F": 1.0,
+    "C": 1.0,
+    "E": 1.0
+  }
+}

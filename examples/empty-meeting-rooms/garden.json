@@ -1,0 +1,13 @@
+{
+  "title": "Invented example: booked rooms, empty rooms",
+  "description": "A made-up scenario for showing the method on a product problem. In an office of 120 people, nobody can find a free meeting room, yet booked rooms often stand empty. No real company, building or person is behind it. Numbers marked measured or reported belong to the invented brief. Results are recorded only for experiments that actually ran (scripts in experiments/).",
+  "created": "2026-12-16",
+  "weights": {
+    "V": 1.0,
+    "I": 1.0,
+    "D": 1.0,
+    "F": 1.0,
+    "C": 1.0,
+    "E": 1.0
+  }
+}

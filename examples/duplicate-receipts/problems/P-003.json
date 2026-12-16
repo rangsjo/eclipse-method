@@ -1,0 +1,222 @@
+{
+  "id": "P-003",
+  "title": "Nothing bounds how long a send can take",
+  "parent": "P-001",
+  "origin": "seed:P-001/E1",
+  "created": "2026-12-16",
+  "status": "active",
+  "phenomenon": "With timeout=10 a single send ran 42 s without an error (P-001/E1). The worker's timeout limits each read, not the job, so the queue's 30 s lease and the job's real length are unrelated.",
+  "statement": "The worker has no deadline, so no lease length is known to be long enough.",
+  "observations": [
+    {
+      "id": "O1",
+      "text": "One send with every reply under the 10 s timeout took 42 s; three failed attempts took 124 s (P-001/E1).",
+      "source": "measured",
+      "note": "Measured on a local stand-in relay with the real smtplib, not on the shop's relay."
+    },
+    {
+      "id": "O2",
+      "text": "The queue's lease (visibility timeout) is 30 s (P-001/O4).",
+      "source": "reported"
+    }
+  ],
+  "measurable_effect": "Jobs per day that run longer than the lease; the longest job in a week.",
+  "causal_hypotheses": [
+    {
+      "id": "H1",
+      "text": "Under the worker's settings a job is bounded at a few minutes, so a 5 min lease is longer than any job: the baseline is enough for this path.",
+      "status": "refuted",
+      "falsifier": "One reply that takes longer than the timeout without an error.",
+      "note": "E1: one reply took 114 s without an error, so the worker's settings bound nothing. Whether the shop's relay ever does this is A1, for E2."
+    },
+    {
+      "id": "H2",
+      "text": "No lease is long enough: a reply that arrives in pieces, each inside the timeout, keeps one read going for as long as the pieces keep coming. Only a deadline inside the worker bounds a job.",
+      "status": "supported",
+      "falsifier": "The client gives up on a reply after about one timeout, however it arrives.",
+      "note": "E1."
+    },
+    {
+      "id": "H3",
+      "text": "Jobs that outlive the lease cause most of the real repeats.",
+      "status": "open",
+      "falsifier": "Most copies follow a client error within seconds (lost replies)."
+    },
+    {
+      "id": "H4",
+      "text": "Lost replies cause most of the real repeats; long jobs are rare.",
+      "status": "open",
+      "falsifier": "Most copies come 30 s or more later from a second worker."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "A relay never sends one reply in pieces spread over seconds.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A2",
+      "text": "A longer lease costs nothing: no other behaviour depends on it being short.",
+      "verified": false,
+      "kind": "technical"
+    },
+    {
+      "id": "A3",
+      "text": "A job can be stopped at a deadline without harm.",
+      "verified": true,
+      "kind": "technical",
+      "holds": false,
+      "note": "E1-B: stopped after the relay had the message; a retry would send a copy (P-001/E2)."
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C1",
+      "text": "Receipts go out within a minute of payment.",
+      "type": "assumed",
+      "note": "Same as P-001/C3. A 5 min lease delays the retry of a job that really was lost by up to 5 minutes."
+    }
+  ],
+  "conventional_solutions": [
+    "Raise the visibility timeout (P-001's baseline).",
+    "Extend the lease from the worker while the job runs (a heartbeat).",
+    "Run the send in a thread and give up on it after a deadline."
+  ],
+  "candidates": [
+    {
+      "text": "Raise the queue's visibility timeout from 30 s to 5 min",
+      "rung": "reconfigure",
+      "effort": 0,
+      "conventional": true,
+      "good_enough": null,
+      "source": "P-001 baseline",
+      "note": "Enough unless the relay ever sends a reply slowly in pieces (A1, unverified). E1 shows smtplib would not stop that. E2 would tell."
+    },
+    {
+      "text": "Give each send a hard deadline: a timer that shuts the connection when 20 s have passed",
+      "rung": "add",
+      "effort": 1,
+      "conventional": false,
+      "good_enough": false,
+      "source": "M1",
+      "why_not_lower": "No smtplib setting bounds a whole send (P-001/E1), so no lease length is known to be enough unless H1 holds.",
+      "note": "E1 and P-001/E1: 20 s cuts ordinary slow sends (42 s) that would have succeeded, and each cut is a lost reply and a copy."
+    },
+    {
+      "text": "Raise the lease to 5 min and give each job a hard deadline of 4 min",
+      "rung": "add",
+      "effort": 1,
+      "conventional": false,
+      "good_enough": null,
+      "source": "E1",
+      "why_not_lower": "The longer lease alone bounds nothing if a reply can trickle (E1); the deadline has to sit between the slowest ordinary send and the lease."
+    },
+    {
+      "text": "Extend the lease from the worker every 10 s while the job runs",
+      "rung": "add",
+      "effort": 2,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions",
+      "why_not_lower": "Only needed if neither a longer lease nor a deadline bounds the job; it keeps the lease short for jobs that really die."
+    }
+  ],
+  "transformations": [],
+  "collisions": [],
+  "experiments": [
+    {
+      "id": "E1",
+      "kind": "simulation",
+      "question": "Does a reply that arrives in pieces, each inside the timeout, keep smtplib reading past the timeout? Does a 20 s deadline timer stop such a send?",
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": "The client gives up on a reply within about one timeout however it arrives, so a job is bounded near attempts x replies x timeout (about 4 min).",
+        "H2": "The client keeps reading while each piece arrives inside the timeout; one reply can take many times the timeout."
+      },
+      "cost": "10 min, run in session, the stand-in relay from P-001/E1",
+      "status": "done",
+      "result": "Ran experiments/p003_e1_trickle.py (real smtplib, stand-in relay sending its 20-byte reply to the end of the message one byte every 6 s real). A, plain smtplib: send ok, 114 s real, 11.4 x the timeout, no error. B, with a 20 s hard deadline: stopped at 20 s with SMTPServerDisconnected ('Server not connected'); the relay had already accepted the message. Assumptions: one byte per segment, a 20-byte reply; a longer reply takes proportionally longer.",
+      "anomalies": [
+        "The deadline turns a slow send into a lost reply: the relay had the message and the client reported a failure, which is P-001/E2's copy.",
+        "A 20 s deadline is shorter than an ordinary slow send that would have succeeded (42 s, P-001/E1): there is no room for a deadline under a 30 s lease."
+      ]
+    },
+    {
+      "id": "E3",
+      "kind": "measurement",
+      "question": "For 50 duplicated orders: was the second copy sent 30 s or more later by another worker (lease path), or seconds after a client error by the same worker (lost reply)?",
+      "discriminates": [
+        "H3",
+        "H4"
+      ],
+      "predictions": {
+        "H3": "Most second copies come from another worker 30 s or more after the first.",
+        "H4": "Most second copies come from the same worker within about 12 s, after a logged client error."
+      },
+      "cost": "1-2 h with the relay's log export and the worker logs, no money",
+      "status": "planned",
+      "result": null,
+      "anomalies": [],
+      "note": "Moved from P-001/E3 (the same query, narrowed to the two paths that E1 and E2 showed are possible)."
+    },
+    {
+      "id": "E2",
+      "kind": "measurement",
+      "question": "Log each send's total time and its longest single read for two weeks. How long is the longest job, and how many jobs pass 30 s?",
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": "No send passes about 4 min; long sends are made of many slow replies.",
+        "H2": "Some single replies take longer than 10 s in total without a timeout."
+      },
+      "cost": "1 h to add timing to the worker's log, then two weeks of waiting",
+      "status": "planned",
+      "result": null,
+      "anomalies": []
+    }
+  ],
+  "collapse": {
+    "verdict": "smaller",
+    "date": "2026-12-16",
+    "note": "A bound exists, but only from inside the worker: a deadline under the lease and above the slowest ordinary send. Every cut it makes is a lost reply, so it trades a rare long job for a rare copy, which P-002 is about."
+  },
+  "scores": {
+    "V": 2,
+    "I": 4,
+    "D": 2,
+    "F": 5,
+    "C": 1,
+    "E": 0
+  },
+  "score_notes": "V 2: fewer avoidable repeats and no surprise long jobs; lost replies stay. I 4: E3 can show that P-003 is not where the repeats come from. D 2: per-read versus total timeouts is known to experienced engineers. F 5, C 1: E3 is an hour or two with logs that exist. E 0: the baseline, a setting.",
+  "offspring": [],
+  "history": [
+    {
+      "date": "2026-12-16",
+      "event": "created (seed:P-001/E1)"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "minimal M1: 2 hypotheses, 3 assumptions; P-001's baseline is carried here; E1 predictions recorded before running"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "M5: E1 run in session; H1 refuted, H2 supported; a 20 s deadline is too short; verdict smaller"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "P-001/E3 moved here as E3 with two new competing hypotheses (lease path vs lost replies); rescored"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "E3 listed before E2: it is cheaper and decides whether P-003 matters"
+    }
+  ]
+}

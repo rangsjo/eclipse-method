@@ -1,0 +1,136 @@
+{
+  "id": "P-002",
+  "title": "The rooms are doing the open plan's job",
+  "parent": "P-001",
+  "origin": "collision:rooms-for-meetings x rooms-for-quiet",
+  "created": "2026-12-16",
+  "status": "active",
+  "phenomenon": "People book meeting rooms to take calls and to work in quiet because the open plan is noisy (P-001/O5).",
+  "statement": "Meeting rooms are the only quiet places in the office, so they are used as quiet places.",
+  "observations": [
+    {
+      "id": "O1",
+      "text": "Several survey answers say people book rooms for calls because the open plan is noisy (P-001/O5).",
+      "source": "reported"
+    },
+    {
+      "id": "O2",
+      "text": "In rooms that were in use, the median number of people was 3 (P-001/O3), so at most half of the in-use room-hours hold one or two people.",
+      "source": "reported"
+    }
+  ],
+  "measurable_effect": "Room-hours per week with one person in the room.",
+  "causal_hypotheses": [
+    {
+      "id": "H1",
+      "text": "Solo use (calls, quiet work) is a large share of room-hours; small quiet places would free rooms.",
+      "status": "open",
+      "falsifier": "Fewer than one in ten rooms in use holds one person."
+    },
+    {
+      "id": "H2",
+      "text": "Solo use is small; rooms are full of real meetings and booths would stand empty.",
+      "status": "open",
+      "falsifier": "One in four rooms in use or more holds one person."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A1",
+      "text": "People would use a booth or a quiet corner instead of a room if one were free.",
+      "verified": false,
+      "kind": "human"
+    },
+    {
+      "id": "A2",
+      "text": "A quiet place needs walls and a door.",
+      "verified": false,
+      "kind": "physical"
+    },
+    {
+      "id": "A3",
+      "text": "The noise in the open plan cannot be changed.",
+      "verified": false,
+      "kind": "organizational"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C1",
+      "text": "No building work this year.",
+      "type": "soft",
+      "note": "Same as P-001/C1."
+    }
+  ],
+  "conventional_solutions": [
+    "Phone booths.",
+    "Noise-cancelling headsets for everyone.",
+    "Quiet hours or a quiet zone in the open plan."
+  ],
+  "candidates": [
+    {
+      "text": "Noise-cancelling headsets for the people who take the most calls",
+      "rung": "add",
+      "effort": 2,
+      "conventional": true,
+      "good_enough": null,
+      "source": "conventional_solutions",
+      "why_not_lower": "Calls are a sound problem both ways: the caller wants quiet, and the people around them want not to hear the call. A setting or a habit fixes neither."
+    },
+    {
+      "text": "Make one 12-seat room an unbookable quiet room with four call desks",
+      "rung": "reconfigure",
+      "effort": 1,
+      "conventional": false,
+      "good_enough": null,
+      "source": "P-001 collision 2",
+      "note": "Takes a big room out of the pool, so it only pays if solo use is large (H1)."
+    }
+  ],
+  "transformations": [],
+  "collisions": [],
+  "experiments": [
+    {
+      "id": "E1",
+      "kind": "organizational",
+      "question": "For two weeks, make one 12-seat room an unbookable quiet room with four call desks. Do the other rooms' empty and one-person bookings fall?",
+      "discriminates": [
+        "H1",
+        "H2"
+      ],
+      "predictions": {
+        "H1": "The quiet room is busy and one-person bookings of the other rooms fall by half or more.",
+        "H2": "The quiet room is mostly empty and the other rooms are as hard to get as before, or harder."
+      },
+      "cost": "Two weeks, an afternoon to set up, no money",
+      "status": "planned",
+      "result": null,
+      "anomalies": []
+    }
+  ],
+  "collapse": null,
+  "scores": {
+    "V": 3,
+    "I": 3,
+    "D": 2,
+    "F": 3,
+    "C": 2,
+    "E": 1
+  },
+  "score_notes": "V 3: frees rooms only if solo use is large. I 3: E1 refutes H1 or H2. D 2: phone booths are a known answer. F 3, C 2: two weeks, no money. E 1: the quiet room, a reconfiguration of a room that exists.",
+  "offspring": [],
+  "history": [
+    {
+      "date": "2026-12-16",
+      "event": "created (collision:rooms-for-meetings x rooms-for-quiet)"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "minimal M1: 2 hypotheses, 3 assumptions, baseline: headsets"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "scored"
+    }
+  ]
+}
